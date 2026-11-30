@@ -1,26 +1,30 @@
 import { Link } from 'react-router-dom';
 import OffersList from '../offer/offers-list';
-import { Offer } from '../../types/offer';
+import Map from '../map/map';
+import type { Offer } from '../../types/offer';
+import { AppRoute } from '../../constants';
 
 type MainProps = {
   offers: Offer[];
 };
 
 function Main({ offers }: MainProps): JSX.Element {
+  const city = offers[0]?.city;
+
   return (
     <div className="page page--gray page--main">
       <header className="header">
         <div className="container">
           <div className="header__wrapper">
             <div className="header__left">
-              <Link className="header__logo-link header__logo-link--active" to="/">
+              <Link className="header__logo-link header__logo-link--active" to={AppRoute.Main}>
                 <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width={81} height={41} />
               </Link>
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">
                 <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile" to="/favorites">
+                  <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
                     <div className="header__avatar-wrapper user__avatar-wrapper">
                     </div>
                     <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
@@ -28,7 +32,7 @@ function Main({ offers }: MainProps): JSX.Element {
                   </Link>
                 </li>
                 <li className="header__nav-item">
-                  <Link className="header__nav-link" to="/login">
+                  <Link className="header__nav-link" to={AppRoute.Login}>
                     <span className="header__signout">Sign out</span>
                   </Link>
                 </li>
@@ -98,7 +102,9 @@ function Main({ offers }: MainProps): JSX.Element {
               <OffersList offers={offers} />
             </section>
             <div className="cities__right-section">
-              <section className="cities__map map"></section>
+              <section className="cities__map map">
+                {city && <Map city={city} offers={offers} />}
+              </section>
             </div>
           </div>
         </div>

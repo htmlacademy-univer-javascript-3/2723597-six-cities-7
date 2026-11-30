@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { IAuthData } from '../types/auth';
+import type { IAuthData } from '../types/auth';
 
 const BASE_URL = 'https://14.design.htmlacademy.pro/six-cities';
 const AUTH_TOKEN_KEY = 'six-cities-token';

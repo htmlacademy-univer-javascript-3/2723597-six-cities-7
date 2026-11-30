@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
+import classNames from 'classnames';
 import CommentForm from '../comment-form/comment-form';
-import { Offer } from '../../types/offer';
+import type { Offer } from '../../types/offer';
+import { AppRoute } from '../../constants';
 
 type OfferPageProps = {
   offers: Offer[];
@@ -14,7 +16,7 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
     return (
       <div className="page">
         <h1>Offer not found</h1>
-        <Link to="/">Go to main page</Link>
+        <Link to={AppRoute.Main}>Go to main page</Link>
       </div>
     );
   }
@@ -43,14 +45,14 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
         <div className="container">
           <div className="header__wrapper">
             <div className="header__left">
-              <Link className="header__logo-link" to="/">
+              <Link className="header__logo-link" to={AppRoute.Main}>
                 <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width={81} height={41} />
               </Link>
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">
                 <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile" to="/favorites">
+                  <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
                     <div className="header__avatar-wrapper user__avatar-wrapper">
                     </div>
                     <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
@@ -58,7 +60,7 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
                   </Link>
                 </li>
                 <li className="header__nav-item">
-                  <Link className="header__nav-link" to="/login">
+                  <Link className="header__nav-link" to={AppRoute.Login}>
                     <span className="header__signout">Sign out</span>
                   </Link>
                 </li>
@@ -90,7 +92,9 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
                   {title}
                 </h1>
                 <button
-                  className={`offer__bookmark-button button${isFavorite ? ' offer__bookmark-button--active' : ''}`}
+                  className={classNames('offer__bookmark-button', 'button', {
+                    'offer__bookmark-button--active': isFavorite,
+                  })}
                   type="button"
                 >
                   <svg className="offer__bookmark-icon" width={31} height={33}>
@@ -134,7 +138,11 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
               <div className="offer__host">
                 <h2 className="offer__host-title">Meet the host</h2>
                 <div className="offer__host-user user">
-                  <div className={`offer__avatar-wrapper user__avatar-wrapper${host.isPro ? ' offer__avatar-wrapper--pro' : ''}`}>
+                  <div
+                    className={classNames('offer__avatar-wrapper', 'user__avatar-wrapper', {
+                      'offer__avatar-wrapper--pro': host.isPro,
+                    })}
+                  >
                     <img className="offer__avatar user__avatar" src={host.avatarUrl} width={74} height={74} alt="Host avatar" />
                   </div>
                   <span className="offer__user-name">

@@ -1,6 +1,6 @@
 import { RouterProvider } from 'react-router-dom';
 import { router } from '../router/router';
-import { Offer } from '../../types/offer';
+import type { Offer } from '../../types/offer';
 
 type AppProps = {
   offers: Offer[];
