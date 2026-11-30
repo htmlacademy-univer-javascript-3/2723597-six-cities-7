@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Offer } from '../../types/offer';
+import classNames from 'classnames';
+import type { Offer } from '../../types/offer';
+import { getOfferRoute } from '../../constants';
 
 type PlaceCardProps = {
   offer: Offer;
@@ -24,7 +26,7 @@ function PlaceCard({ offer, onMouseEnter, onMouseLeave }: PlaceCardProps): JSX.E
         </div>
       )}
       <div className="cities__image-wrapper place-card__image-wrapper">
-        <Link to={`/offer/${id}`}>
+        <Link to={getOfferRoute(id)}>
           <img className="place-card__image" src={previewImage} width={260} height={200} alt="Place image" />
         </Link>
       </div>
@@ -35,7 +37,9 @@ function PlaceCard({ offer, onMouseEnter, onMouseLeave }: PlaceCardProps): JSX.E
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
           <button
-            className={`place-card__bookmark-button button${isFavorite ? ' place-card__bookmark-button--active' : ''}`}
+            className={classNames('place-card__bookmark-button', 'button', {
+              'place-card__bookmark-button--active': isFavorite,
+            })}
             type="button"
           >
             <svg className="place-card__bookmark-icon" width={18} height={19}>
@@ -51,7 +55,7 @@ function PlaceCard({ offer, onMouseEnter, onMouseLeave }: PlaceCardProps): JSX.E
           </div>
         </div>
         <h2 className="place-card__name">
-          <Link to={`/offer/${id}`}>{title}</Link>
+          <Link to={getOfferRoute(id)}>{title}</Link>
         </h2>
         <p className="place-card__type">{offerType}</p>
       </div>

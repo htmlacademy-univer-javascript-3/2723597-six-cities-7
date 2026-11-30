@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { authApi } from '../api/api';
-import { IAuthData } from '../types/auth';
+import type { IAuthData } from '../types/auth';
 
 export const useAuth = () => {
   const [user, setUser] = useState<IAuthData | null>(null);

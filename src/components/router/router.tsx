@@ -6,22 +6,23 @@ import NotFound from '../not-found/notFound';
 import Favorites from '../favorites/favorites';
 import OfferPage from '../offer/offer';
 import Layout from '../layout/layout';
-import { Offer } from '../../types/offer';
+import type { Offer } from '../../types/offer';
+import { AppRoute } from '../../constants';
 
 export const router = (offers: Offer[]) => createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
-      { path: '/favorites', element: <Favorites offers={offers} /> },
+      { path: AppRoute.Favorites, element: <Favorites offers={offers} /> },
     ]
   },
   { element: <NotFound />, path: '*' },
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <Main offers={offers} /> },
-      { path: '/login', element: <Login /> },
-      { path: '/offer/:id', element: <OfferPage offers={offers} /> },
+      { path: AppRoute.Main, element: <Main offers={offers} /> },
+      { path: AppRoute.Login, element: <Login /> },
+      { path: `${AppRoute.Offer}/:id`, element: <OfferPage offers={offers} /> },
     ]
   }
 ]);
