@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Map, TileLayer } from 'leaflet';
 import type { City } from '../../types/offer';
-
-const TILE_LAYER_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-const TILE_LAYER_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+import { TILE_LAYER_ATTRIBUTION, TILE_LAYER_URL } from '../../constants';
 
 function useMap(mapRef: RefObject<HTMLElement>, city: City): Map | null {
   const [map, setMap] = useState<Map | null>(null);

@@ -1,8 +1,13 @@
 import { Link, useParams } from 'react-router-dom';
 import classNames from 'classnames';
 import CommentForm from '../comment-form/comment-form';
+import ReviewsList from '../review/reviews-list';
+import Map from '../map/map';
+import OffersList from './offers-list';
 import type { Offer } from '../../types/offer';
 import { AppRoute } from '../../constants';
+import { nearbyOffers } from '../../mocks/offers';
+import { reviews } from '../../mocks/reviews';
 
 type OfferPageProps = {
   offers: Offer[];
@@ -161,37 +166,21 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
                 </div>
               </div>
               <section className="offer__reviews reviews">
-                <h2 className="reviews__title">Reviews · <span className="reviews__amount">1</span></h2>
-                <ul className="reviews__list">
-                  <li className="reviews__item">
-                    <div className="reviews__user user">
-                      <div className="reviews__avatar-wrapper user__avatar-wrapper">
-                        <img className="reviews__avatar user__avatar" src="img/avatar-max.jpg" width={54} height={54} alt="Reviews avatar" />
-                      </div>
-                      <span className="reviews__user-name">
-                        Max
-                      </span>
-                    </div>
-                    <div className="reviews__info">
-                      <div className="reviews__rating rating">
-                        <div className="reviews__stars rating__stars">
-                          <span style={{ width: '80%' }}></span>
-                          <span className="visually-hidden">Rating</span>
-                        </div>
-                      </div>
-                      <p className="reviews__text">
-                        A quiet cozy and picturesque that hides behind a a river by the unique lightness of Amsterdam. The building is green and from 18th century.
-                      </p>
-                      <time className="reviews__time" dateTime="2019-04-24">April 2019</time>
-                    </div>
-                  </li>
-                </ul>
+                <ReviewsList reviews={reviews} />
                 <CommentForm />
               </section>
             </div>
           </div>
-          <section className="offer__map map"></section>
+          <section className="offer__map map">
+            <Map city={offer.city} offers={nearbyOffers} />
+          </section>
         </section>
+        <div className="container">
+          <section className="near-places places">
+            <h2 className="near-places__title">Other places in the neighbourhood</h2>
+            <OffersList offers={nearbyOffers} variant="near" />
+          </section>
+        </div>
       </main>
     </div>
   );
