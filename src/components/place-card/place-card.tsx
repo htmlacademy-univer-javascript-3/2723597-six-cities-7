@@ -5,18 +5,29 @@ import { getOfferRoute } from '../../constants';
 
 type PlaceCardProps = {
   offer: Offer;
+  variant?: 'cities' | 'near';
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
 };
 
-function PlaceCard({ offer, onMouseEnter, onMouseLeave }: PlaceCardProps): JSX.Element {
+const cardClassName = {
+  cities: 'cities__card place-card',
+  near: 'near-places__card place-card',
+} as const;
+
+const imageWrapperClassName = {
+  cities: 'cities__image-wrapper place-card__image-wrapper',
+  near: 'near-places__image-wrapper place-card__image-wrapper',
+} as const;
+
+function PlaceCard({ offer, variant = 'cities', onMouseEnter, onMouseLeave }: PlaceCardProps): JSX.Element {
   const { id, title, type, price, previewImage, isPremium, isFavorite, rating } = offer;
   const ratingWidth = `${Math.round(rating) * 20}%`;
   const offerType = type.charAt(0).toUpperCase() + type.slice(1);
 
   return (
     <article
-      className="cities__card place-card"
+      className={cardClassName[variant]}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
@@ -25,7 +36,7 @@ function PlaceCard({ offer, onMouseEnter, onMouseLeave }: PlaceCardProps): JSX.E
           <span>Premium</span>
         </div>
       )}
-      <div className="cities__image-wrapper place-card__image-wrapper">
+      <div className={imageWrapperClassName[variant]}>
         <Link to={getOfferRoute(id)}>
           <img className="place-card__image" src={previewImage} width={260} height={200} alt="Place image" />
         </Link>

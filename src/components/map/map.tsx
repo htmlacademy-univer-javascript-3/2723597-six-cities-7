@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Icon, Marker, layerGroup } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { City, Offer } from '../../types/offer';
-import { useMap } from '../hooks/useMap';
+import { useMap } from '../hooks/use-map';
 
 type MapProps = {
   city: City;

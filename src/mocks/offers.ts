@@ -193,3 +193,5 @@ export const offers: Offer[] = [
     maxAdults: 6,
   },
 ];
+
+export const nearbyOffers = offers.slice(1);
