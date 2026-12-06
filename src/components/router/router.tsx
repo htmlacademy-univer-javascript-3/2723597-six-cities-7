@@ -8,7 +8,7 @@ import OfferPage from '../offer/offer';
 import Layout from '../layout/layout';
 import { AppRoute } from '../../constants';
 
-export const router = createBrowserRouter([
+export const createAppRoutes = () => [
   {
     element: <ProtectedRoute />,
     children: [
@@ -24,4 +24,6 @@ export const router = createBrowserRouter([
       { path: `${AppRoute.Offer}/:id`, element: <OfferPage /> },
     ]
   }
-]);
+];
+
+export const router = createBrowserRouter(createAppRoutes());
