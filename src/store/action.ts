@@ -1,3 +1,5 @@
+import type { AuthorizationStatus } from '../constants';
+import type { IAuthData } from '../components/types/auth';
 import type { City, Offer } from '../types/offer';
 
 export const ActionType = {
@@ -5,6 +7,7 @@ export const ActionType = {
   FillOffers: 'offers/fill',
   SetOffersLoading: 'offers/setLoading',
   SetOffersError: 'offers/setError',
+  RequireAuthorization: 'user/requireAuthorization',
 } as const;
 
 export type ChangeCityAction = {
@@ -27,7 +30,17 @@ export type SetOffersErrorAction = {
   payload: boolean;
 };
 
-export type Action = ChangeCityAction | FillOffersAction | SetOffersLoadingAction | SetOffersErrorAction;
+export type RequireAuthorizationPayload = {
+  authorizationStatus: AuthorizationStatus;
+  user: IAuthData | null;
+};
+
+export type RequireAuthorizationAction = {
+  type: typeof ActionType.RequireAuthorization;
+  payload: RequireAuthorizationPayload;
+};
+
+export type Action = ChangeCityAction | FillOffersAction | SetOffersLoadingAction | SetOffersErrorAction | RequireAuthorizationAction;
 
 export const changeCity = (city: City): ChangeCityAction => ({
   type: ActionType.ChangeCity,
@@ -47,4 +60,15 @@ export const setOffersLoading = (isOffersLoading: boolean): SetOffersLoadingActi
 export const setOffersError = (isOffersError: boolean): SetOffersErrorAction => ({
   type: ActionType.SetOffersError,
   payload: isOffersError,
+});
+
+export const requireAuthorization = (
+  authorizationStatus: AuthorizationStatus,
+  user: IAuthData | null = null,
+): RequireAuthorizationAction => ({
+  type: ActionType.RequireAuthorization,
+  payload: {
+    authorizationStatus,
+    user,
+  },
 });
