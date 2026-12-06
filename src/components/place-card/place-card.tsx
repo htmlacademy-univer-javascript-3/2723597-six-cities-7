@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
 import type { Offer } from '../../types/offer';
@@ -6,8 +7,7 @@ import { getOfferRoute } from '../../constants';
 type PlaceCardProps = {
   offer: Offer;
   variant?: 'cities' | 'near';
-  onMouseEnter?: () => void;
-  onMouseLeave?: () => void;
+  onActiveOfferChange?: (offerId: string | null) => void;
 };
 
 const cardClassName = {
@@ -20,16 +20,22 @@ const imageWrapperClassName = {
   near: 'near-places__image-wrapper place-card__image-wrapper',
 } as const;
 
-function PlaceCard({ offer, variant = 'cities', onMouseEnter, onMouseLeave }: PlaceCardProps): JSX.Element {
+function PlaceCard({ offer, variant = 'cities', onActiveOfferChange }: PlaceCardProps): JSX.Element {
   const { id, title, type, price, previewImage, isPremium, isFavorite, rating } = offer;
   const ratingWidth = `${Math.round(rating) * 20}%`;
   const offerType = type.charAt(0).toUpperCase() + type.slice(1);
+  const handleMouseEnter = () => {
+    onActiveOfferChange?.(id);
+  };
+  const handleMouseLeave = () => {
+    onActiveOfferChange?.(null);
+  };
 
   return (
     <article
       className={cardClassName[variant]}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       {isPremium && (
         <div className="place-card__mark">
@@ -74,4 +80,4 @@ function PlaceCard({ offer, variant = 'cities', onMouseEnter, onMouseLeave }: Pl
   );
 }
 
-export default PlaceCard;
+export default memo(PlaceCard);
