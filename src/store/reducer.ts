@@ -1,4 +1,5 @@
-import { CITIES } from '../constants';
+import { AuthorizationStatus, CITIES } from '../constants';
+import type { IAuthData } from '../components/types/auth';
 import type { City, Offer } from '../types/offer';
 import { ActionType, type Action } from './action';
 
@@ -7,6 +8,8 @@ type State = {
   offers: Offer[];
   isOffersLoading: boolean;
   isOffersError: boolean;
+  authorizationStatus: AuthorizationStatus;
+  user: IAuthData | null;
 };
 
 const initialState: State = {
@@ -14,6 +17,8 @@ const initialState: State = {
   offers: [],
   isOffersLoading: false,
   isOffersError: false,
+  authorizationStatus: AuthorizationStatus.Unknown,
+  user: null,
 };
 
 const reducer = (state: State = initialState, action: Action): State => {
@@ -38,6 +43,12 @@ const reducer = (state: State = initialState, action: Action): State => {
       return {
         ...state,
         isOffersError: action.payload,
+      };
+    case ActionType.RequireAuthorization:
+      return {
+        ...state,
+        authorizationStatus: action.payload.authorizationStatus,
+        user: action.payload.authorizationStatus === AuthorizationStatus.Auth ? action.payload.user : null,
       };
     default:
       return state;
