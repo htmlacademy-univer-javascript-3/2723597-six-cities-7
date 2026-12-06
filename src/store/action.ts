@@ -3,6 +3,8 @@ import type { City, Offer } from '../types/offer';
 export const ActionType = {
   ChangeCity: 'city/change',
   FillOffers: 'offers/fill',
+  SetOffersLoading: 'offers/setLoading',
+  SetOffersError: 'offers/setError',
 } as const;
 
 export type ChangeCityAction = {
@@ -15,7 +17,17 @@ export type FillOffersAction = {
   payload: Offer[];
 };
 
-export type Action = ChangeCityAction | FillOffersAction;
+export type SetOffersLoadingAction = {
+  type: typeof ActionType.SetOffersLoading;
+  payload: boolean;
+};
+
+export type SetOffersErrorAction = {
+  type: typeof ActionType.SetOffersError;
+  payload: boolean;
+};
+
+export type Action = ChangeCityAction | FillOffersAction | SetOffersLoadingAction | SetOffersErrorAction;
 
 export const changeCity = (city: City): ChangeCityAction => ({
   type: ActionType.ChangeCity,
@@ -25,4 +37,14 @@ export const changeCity = (city: City): ChangeCityAction => ({
 export const fillOffers = (offers: Offer[]): FillOffersAction => ({
   type: ActionType.FillOffers,
   payload: offers,
+});
+
+export const setOffersLoading = (isOffersLoading: boolean): SetOffersLoadingAction => ({
+  type: ActionType.SetOffersLoading,
+  payload: isOffersLoading,
+});
+
+export const setOffersError = (isOffersError: boolean): SetOffersErrorAction => ({
+  type: ActionType.SetOffersError,
+  payload: isOffersError,
 });

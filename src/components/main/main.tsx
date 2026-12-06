@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import OffersList from '../offer/offers-list';
 import Map from '../map/map';
 import CitiesList from '../cities-list/cities-list';
+import Spinner from '../spinner/spinner';
 import { AppRoute, CITIES } from '../../constants';
 import { changeCity } from '../../store/action';
 import { getOffersByCity, type State } from '../../store/reducer';
@@ -12,6 +13,8 @@ function Main(): JSX.Element {
   const dispatch = useDispatch();
   const city = useSelector((state: State) => state.city);
   const offers = useSelector(getOffersByCity);
+  const isOffersLoading = useSelector((state: State) => state.isOffersLoading);
+  const isOffersError = useSelector((state: State) => state.isOffersError);
   const handleCityChange = (selectedCity: City) => {
     dispatch(changeCity(selectedCity));
   };
@@ -49,35 +52,43 @@ function Main(): JSX.Element {
       <main className="page__main page__main--index">
         <h1 className="visually-hidden">Cities</h1>
         <CitiesList cities={CITIES} activeCity={city} onCityChange={handleCityChange} />
-        <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">{offers.length} places to stay in {city.name}</b>
-              <form className="places__sorting" action="#" method="get">
-                <span className="places__sorting-caption">Sort by</span>
-                <span className="places__sorting-type" tabIndex={0}>
+        {isOffersLoading && <Spinner />}
+        {isOffersError && (
+          <p style={{ margin: '40px auto', maxWidth: 600, textAlign: 'center' }}>
+            Failed to load offers. The server is unavailable.
+          </p>
+        )}
+        {!isOffersLoading && !isOffersError && (
+          <div className="cities">
+            <div className="cities__places-container container">
+              <section className="cities__places places">
+                <h2 className="visually-hidden">Places</h2>
+                <b className="places__found">{offers.length} places to stay in {city.name}</b>
+                <form className="places__sorting" action="#" method="get">
+                  <span className="places__sorting-caption">Sort by</span>
+                  <span className="places__sorting-type" tabIndex={0}>
                       Popular
-                  <svg className="places__sorting-arrow" width={7} height={4}>
-                    <use xlinkHref="#icon-arrow-select"></use>
-                  </svg>
-                </span>
-                <ul className="places__options places__options--custom places__options--opened">
-                  <li className="places__option places__option--active" tabIndex={0}>Popular</li>
-                  <li className="places__option" tabIndex={0}>Price: low to high</li>
-                  <li className="places__option" tabIndex={0}>Price: high to low</li>
-                  <li className="places__option" tabIndex={0}>Top rated first</li>
-                </ul>
-              </form>
-              <OffersList offers={offers} />
-            </section>
-            <div className="cities__right-section">
-              <section className="cities__map map">
-                <Map city={city} offers={offers} />
+                    <svg className="places__sorting-arrow" width={7} height={4}>
+                      <use xlinkHref="#icon-arrow-select"></use>
+                    </svg>
+                  </span>
+                  <ul className="places__options places__options--custom places__options--opened">
+                    <li className="places__option places__option--active" tabIndex={0}>Popular</li>
+                    <li className="places__option" tabIndex={0}>Price: low to high</li>
+                    <li className="places__option" tabIndex={0}>Price: high to low</li>
+                    <li className="places__option" tabIndex={0}>Top rated first</li>
+                  </ul>
+                </form>
+                <OffersList offers={offers} />
               </section>
+              <div className="cities__right-section">
+                <section className="cities__map map">
+                  <Map city={city} offers={offers} />
+                </section>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </main>
     </div>
   );

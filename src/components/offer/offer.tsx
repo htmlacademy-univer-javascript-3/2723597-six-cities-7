@@ -1,21 +1,31 @@
+import { useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 import classNames from 'classnames';
 import CommentForm from '../comment-form/comment-form';
 import ReviewsList from '../review/reviews-list';
 import Map from '../map/map';
+import Spinner from '../spinner/spinner';
 import OffersList from './offers-list';
-import type { Offer } from '../../types/offer';
 import { AppRoute } from '../../constants';
-import { nearbyOffers } from '../../mocks/offers';
 import { reviews } from '../../mocks/reviews';
+import type { State } from '../../store/reducer';
 
-type OfferPageProps = {
-  offers: Offer[];
-};
+const NEARBY_OFFERS_COUNT = 3;
 
-function OfferPage({ offers }: OfferPageProps): JSX.Element {
+function OfferPage(): JSX.Element {
   const { id } = useParams();
+  const offers = useSelector((state: State) => state.offers);
+  const isOffersLoading = useSelector((state: State) => state.isOffersLoading);
+  const isOffersError = useSelector((state: State) => state.isOffersError);
   const offer = offers.find((item) => item.id === id);
+
+  if (isOffersLoading) {
+    return <Spinner />;
+  }
+
+  if (isOffersError) {
+    return <p style={{ margin: '40px auto', maxWidth: 600, textAlign: 'center' }}>Failed to load offers. The server is unavailable.</p>;
+  }
 
   if (!offer) {
     return (
@@ -43,6 +53,9 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
 
   const ratingWidth = `${Math.round(rating) * 20}%`;
   const offerType = type.charAt(0).toUpperCase() + type.slice(1);
+  const nearbyOffers = offers
+    .filter((item) => item.id !== offer.id && item.city.name === offer.city.name)
+    .slice(0, NEARBY_OFFERS_COUNT);
 
   return (
     <div className="page">
