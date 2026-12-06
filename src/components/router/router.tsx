@@ -20,7 +20,7 @@ export const router = (offers: Offer[]) => createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: AppRoute.Main, element: <Main offers={offers} /> },
+      { path: AppRoute.Main, element: <Main /> },
       { path: AppRoute.Login, element: <Login /> },
       { path: `${AppRoute.Offer}/:id`, element: <OfferPage offers={offers} /> },
     ]
