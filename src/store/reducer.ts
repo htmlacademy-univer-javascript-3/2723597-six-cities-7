@@ -5,11 +5,15 @@ import { ActionType, type Action } from './action';
 type State = {
   city: City;
   offers: Offer[];
+  isOffersLoading: boolean;
+  isOffersError: boolean;
 };
 
 const initialState: State = {
   city: CITIES[0],
   offers: [],
+  isOffersLoading: false,
+  isOffersError: false,
 };
 
 const reducer = (state: State = initialState, action: Action): State => {
@@ -23,6 +27,17 @@ const reducer = (state: State = initialState, action: Action): State => {
       return {
         ...state,
         offers: action.payload,
+        isOffersError: false,
+      };
+    case ActionType.SetOffersLoading:
+      return {
+        ...state,
+        isOffersLoading: action.payload,
+      };
+    case ActionType.SetOffersError:
+      return {
+        ...state,
+        isOffersError: action.payload,
       };
     default:
       return state;

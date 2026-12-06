@@ -1,14 +1,23 @@
+import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import PlaceCard from '../place-card/place-card';
-import type { Offer } from '../../types/offer';
+import Spinner from '../spinner/spinner';
 import { AppRoute } from '../../constants';
+import type { State } from '../../store/reducer';
 
-type FavoritesProps = {
-  offers: Offer[];
-};
-
-function Favorites({ offers }: FavoritesProps): JSX.Element {
+function Favorites(): JSX.Element {
+  const offers = useSelector((state: State) => state.offers);
+  const isOffersLoading = useSelector((state: State) => state.isOffersLoading);
+  const isOffersError = useSelector((state: State) => state.isOffersError);
   const favoriteOffers = offers.filter((offer) => offer.isFavorite);
+
+  if (isOffersLoading) {
+    return <Spinner />;
+  }
+
+  if (isOffersError) {
+    return <p style={{ margin: '40px auto', maxWidth: 600, textAlign: 'center' }}>Failed to load offers. The server is unavailable.</p>;
+  }
 
   return (
     <div className="page">
