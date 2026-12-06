@@ -1,24 +1,29 @@
-import type { MouseEvent } from 'react';
+import { memo, useCallback, type MouseEvent } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import classNames from 'classnames';
+import { CITIES } from '../../constants';
+import { changeCity } from '../../store/action';
+import type { AppDispatch } from '../../store';
+import { getCity } from '../../store/selectors';
 import type { City } from '../../types/offer';
 
-type CitiesListProps = {
-  cities: City[];
-  activeCity: City;
-  onCityChange: (city: City) => void;
-};
+function CitiesList(): JSX.Element {
+  const dispatch = useDispatch<AppDispatch>();
+  const activeCity = useSelector(getCity);
+  const handleCityChange = useCallback((selectedCity: City) => {
+    dispatch(changeCity(selectedCity));
+  }, [dispatch]);
 
-function CitiesList({ cities, activeCity, onCityChange }: CitiesListProps): JSX.Element {
-  const handleCityClick = (event: MouseEvent<HTMLAnchorElement>, city: City) => {
+  const handleCityClick = (event: MouseEvent<HTMLAnchorElement>, selectedCity: City) => {
     event.preventDefault();
-    onCityChange(city);
+    handleCityChange(selectedCity);
   };
 
   return (
     <div className="tabs">
       <section className="locations container">
         <ul className="locations__list tabs__list">
-          {cities.map((city) => (
+          {CITIES.map((city) => (
             <li className="locations__item" key={city.name}>
               <a
                 className={classNames('locations__item-link', 'tabs__item', {
@@ -37,4 +42,4 @@ function CitiesList({ cities, activeCity, onCityChange }: CitiesListProps): JSX.
   );
 }
 
-export default CitiesList;
+export default memo(CitiesList);

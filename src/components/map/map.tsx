@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { Icon, Marker, layerGroup } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { City, Offer } from '../../types/offer';
@@ -46,4 +46,4 @@ function Map({ city, offers }: MapProps): JSX.Element {
   );
 }
 
-export default Map;
+export default memo(Map);

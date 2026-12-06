@@ -2,10 +2,10 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Spinner from '../spinner/spinner';
 import { AppRoute, AuthorizationStatus } from '../../constants';
-import type { State } from '../../store/reducer';
+import { getAuthorizationStatus } from '../../store/selectors';
 
 export const ProtectedRoute = () => {
-  const authorizationStatus = useSelector((state: State) => state.authorizationStatus);
+  const authorizationStatus = useSelector(getAuthorizationStatus);
 
   if (authorizationStatus === AuthorizationStatus.Unknown) {
     return <Spinner />;

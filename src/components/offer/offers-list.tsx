@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import PlaceCard from '../place-card/place-card';
 import type { Offer } from '../../types/offer';
 
@@ -14,6 +14,9 @@ const listClassName = {
 
 function OffersList({ offers, variant = 'cities' }: OffersListProps): JSX.Element {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
+  const handleActiveOfferChange = useCallback((offerId: string | null) => {
+    setActiveOfferId(offerId);
+  }, []);
 
   return (
     <div
@@ -25,12 +28,11 @@ function OffersList({ offers, variant = 'cities' }: OffersListProps): JSX.Elemen
           key={offer.id}
           offer={offer}
           variant={variant}
-          onMouseEnter={() => setActiveOfferId(offer.id)}
-          onMouseLeave={() => setActiveOfferId(null)}
+          onActiveOfferChange={handleActiveOfferChange}
         />
       ))}
     </div>
   );
 }
 
-export default OffersList;
+export default memo(OffersList);

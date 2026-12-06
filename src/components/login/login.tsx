@@ -5,7 +5,7 @@ import axios from 'axios';
 import { AppRoute, AuthorizationStatus } from '../../constants';
 import { login } from '../../store/api-actions';
 import type { AppDispatch } from '../../store';
-import type { State } from '../../store/reducer';
+import { getAuthorizationStatus } from '../../store/selectors';
 
 const getLoginErrorMessage = (error: unknown): string => {
   if (!axios.isAxiosError<{ message?: string }>(error)) {
@@ -24,7 +24,7 @@ const getLoginErrorMessage = (error: unknown): string => {
 function Login(): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const authorizationStatus = useSelector((state: State) => state.authorizationStatus);
+  const authorizationStatus = useSelector(getAuthorizationStatus);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
