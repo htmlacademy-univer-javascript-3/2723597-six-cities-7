@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { renderHook } from '@testing-library/react-hooks';
+import { renderHook } from '@testing-library/react';
 import { Map, TileLayer } from 'leaflet';
 import { CITIES, TILE_LAYER_ATTRIBUTION, TILE_LAYER_URL } from '../../constants';
 import { useMap } from './use-map';
@@ -42,7 +42,6 @@ describe('useMap', () => {
       { initialProps: { city: CITIES[0] } },
     );
 
-    expect(result.error).toBeUndefined();
     expect(result.current).toBe(mapInstance);
     expect(Map).toHaveBeenCalledTimes(1);
     expect(Map).toHaveBeenCalledWith(element, {
