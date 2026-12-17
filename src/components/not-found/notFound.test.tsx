@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import NotFound from './notFound';
 
 describe('NotFound', () => {
@@ -12,5 +13,22 @@ describe('NotFound', () => {
 
     expect(screen.getByText('404 Not Found')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to the main page' })).toBeInTheDocument();
+  });
+
+  it('opens the main page from the link', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={['/missing']}>
+        <Routes>
+          <Route path="/missing" element={<NotFound />} />
+          <Route path="/" element={<h1>Main page</h1>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Go to the main page' }));
+
+    expect(screen.getByRole('heading', { name: 'Main page' })).toBeInTheDocument();
   });
 });
