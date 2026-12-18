@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Navigate, useParams } from 'react-router-dom';
 import classNames from 'classnames';
 import CommentForm from '../comment-form/comment-form';
 import ReviewsList from '../review/reviews-list';
@@ -8,44 +8,39 @@ import Map from '../map/map';
 import Header from '../header/header';
 import Spinner from '../spinner/spinner';
 import OffersList from './offers-list';
-import { AppRoute } from '../../constants';
-import { reviews } from '../../mocks/reviews';
-import { getOffers, getOffersError, getOffersLoading } from '../../store/selectors';
-
-const NEARBY_OFFERS_COUNT = 3;
+import { AuthorizationStatus } from '../../constants';
+import { fetchOffer } from '../../store/api-actions';
+import type { AppDispatch } from '../../store';
+import { getAuthorizationStatus, getNearbyOffers, getOffer, getOfferError, getOfferLoading, getOfferNotFound, getReviews } from '../../store/selectors';
 
 function OfferPage(): JSX.Element {
   const { id } = useParams();
-  const offers = useSelector(getOffers);
-  const isOffersLoading = useSelector(getOffersLoading);
-  const isOffersError = useSelector(getOffersError);
-  const offer = useMemo(
-    () => offers.find((item) => item.id === id),
-    [offers, id],
-  );
-  const nearbyOffers = useMemo(
-    () => offers
-      .filter((item) => item.id !== offer?.id && item.city.name === offer?.city.name)
-      .slice(0, NEARBY_OFFERS_COUNT),
-    [offers, offer],
-  );
+  const dispatch = useDispatch<AppDispatch>();
+  const offer = useSelector(getOffer);
+  const nearbyOffers = useSelector(getNearbyOffers);
+  const reviews = useSelector(getReviews);
+  const isOfferLoading = useSelector(getOfferLoading);
+  const isOfferNotFound = useSelector(getOfferNotFound);
+  const isOfferError = useSelector(getOfferError);
+  const authorizationStatus = useSelector(getAuthorizationStatus);
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
 
-  if (isOffersLoading) {
-    return <Spinner />;
+  useEffect(() => {
+    if (id) {
+      dispatch(fetchOffer(id));
+    }
+  }, [id, dispatch]);
+
+  if (isOfferNotFound) {
+    return <Navigate to="/404" replace />;
   }
 
-  if (isOffersError) {
+  if (isOfferError) {
     return <p style={{ margin: '40px auto', maxWidth: 600, textAlign: 'center' }}>Failed to load offers. The server is unavailable.</p>;
   }
 
-  if (!offer) {
-    return (
-      <div className="page">
-        <h1>Offer not found</h1>
-        <Link to={AppRoute.Main}>Go to main page</Link>
-      </div>
-    );
+  if (isOfferLoading || !offer || offer.id !== id) {
+    return <Spinner />;
   }
 
   const {
@@ -162,7 +157,9 @@ function OfferPage(): JSX.Element {
               </div>
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={reviews} />
-                <CommentForm />
+                {authorizationStatus === AuthorizationStatus.Auth && (
+                  <CommentForm offerId={offer.id} />
+                )}
               </section>
             </div>
           </div>

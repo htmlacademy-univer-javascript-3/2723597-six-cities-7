@@ -11,6 +11,10 @@ vi.mock('../map/map', () => ({
   default: () => <div data-testid="map" />,
 }));
 
+vi.mock('../../store/api-actions', () => ({
+  fetchOffer: () => ({ type: 'offer/fetch' }),
+}));
+
 const renderRoute = (path: string, preloadedState?: Partial<State>) => {
   const store = configureStore({ reducer, preloadedState });
   const memoryRouter = createMemoryRouter(createAppRoutes(), {
@@ -78,10 +82,19 @@ describe('routing', () => {
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
-  it('renders the offer page when the offer is missing', () => {
-    renderRoute('/offer/missing');
+  it('redirects to the not found page when the offer does not exist', () => {
+    renderRoute('/offer/missing', {
+      offer: {
+        offer: null,
+        nearbyOffers: [],
+        reviews: [],
+        isOfferLoading: false,
+        isOfferNotFound: true,
+        isOfferError: false,
+      },
+    });
 
-    expect(screen.getByText('Offer not found')).toBeInTheDocument();
+    expect(screen.getByText('404 Not Found')).toBeInTheDocument();
   });
 
   it('renders the not found page for an unknown route', () => {
