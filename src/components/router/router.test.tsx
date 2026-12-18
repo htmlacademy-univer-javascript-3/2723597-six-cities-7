@@ -13,6 +13,7 @@ vi.mock('../map/map', () => ({
 
 vi.mock('../../store/api-actions', () => ({
   fetchOffer: () => ({ type: 'offer/fetch' }),
+  fetchFavorites: () => ({ type: 'favorites/fetch' }),
 }));
 
 const renderRoute = (path: string, preloadedState?: Partial<State>) => {
@@ -32,8 +33,8 @@ describe('routing', () => {
   it('renders the main page', () => {
     renderRoute('/');
 
-    expect(screen.getByText(/places to stay in Paris/)).toBeInTheDocument();
-    expect(screen.getByTestId('map')).toBeInTheDocument();
+    expect(screen.getByText('No places to stay available')).toBeInTheDocument();
+    expect(screen.getByText(/in Paris/)).toBeInTheDocument();
   });
 
   it('renders the login page', () => {
@@ -61,9 +62,12 @@ describe('routing', () => {
         },
       },
       offers: {
-        offers: [makeOffer({ isFavorite: true, title: 'Saved apartment' })],
+        offers: [],
+        favoriteOffers: [makeOffer({ isFavorite: true, title: 'Saved apartment' })],
         isOffersLoading: false,
         isOffersError: false,
+        isFavoritesLoading: false,
+        isFavoritesError: false,
       },
     });
 

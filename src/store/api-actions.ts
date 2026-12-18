@@ -7,7 +7,7 @@ import type { Offer } from '../types/offer';
 import type { CommentData, Review } from '../types/review';
 import { dropToken, saveToken } from '../services/token';
 import type { Action } from './action';
-import { fillOffers, offerFailed, offerLoaded, offerNotFound, offerRequest, requireAuthorization, reviewsLoaded, setOffersError, setOffersLoading } from './action';
+import { fillFavorites, fillOffers, offerFailed, offerLoaded, offerNotFound, offerRequest, requireAuthorization, reviewsLoaded, setFavoritesError, setFavoritesLoading, setOffersError, setOffersLoading, updateOffer } from './action';
 import type { State } from './reducer';
 
 type AppThunk = ThunkAction<Promise<void>, State, AxiosInstance, Action>;
@@ -25,11 +25,31 @@ export const fetchOffers = (): AppThunk => async (dispatch, _getState, api) => {
   }
 };
 
+export const fetchFavorites = (): AppThunk => async (dispatch, _getState, api) => {
+  dispatch(setFavoritesLoading(true));
+
+  try {
+    const { data } = await api.get<Offer[]>('/favorite');
+    dispatch(fillFavorites(data));
+  } catch {
+    dispatch(setFavoritesError(true));
+  } finally {
+    dispatch(setFavoritesLoading(false));
+  }
+};
+
+export const changeFavoriteStatus = (offerId: string, isFavorite: boolean): AppThunk => async (dispatch, _getState, api) => {
+  const status = isFavorite ? 1 : 0;
+  const { data } = await api.post<Offer>(`/favorite/${offerId}/${status}`);
+  dispatch(updateOffer(data));
+};
+
 export const checkAuth = (): AppThunk => async (dispatch, _getState, api) => {
   try {
     const { data } = await api.get<IAuthData>('/login');
     saveToken(data.token);
     dispatch(requireAuthorization(AuthorizationStatus.Auth, data));
+    await dispatch(fetchFavorites());
   } catch {
     dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
   }
@@ -39,6 +59,7 @@ export const login = ({ email, password }: AuthData): AppThunk => async (dispatc
   const { data } = await api.post<IAuthData>('/login', { email, password });
   saveToken(data.token);
   dispatch(requireAuthorization(AuthorizationStatus.Auth, data));
+  await dispatch(fetchFavorites());
 };
 
 export const fetchOffer = (offerId: string): AppThunk => async (dispatch, _getState, api) => {
@@ -83,6 +104,7 @@ export const logout = (): AppThunk => async (dispatch, _getState, api) => {
     await api.delete('/login');
   } finally {
     dropToken();
+    dispatch(fillFavorites([]));
     dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
   }
 };

@@ -23,12 +23,12 @@ describe('Main', () => {
       </Provider>
     );
 
-    expect(screen.getByText(/places to stay in Paris/)).toBeInTheDocument();
+    expect(screen.getByText(/in Paris/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: 'Cologne' }));
 
-    expect(screen.getByText(/places to stay in Cologne/)).toBeInTheDocument();
+    expect(screen.getByText(/in Cologne/)).toBeInTheDocument();
     expect(store.getState().city.name).toBe('Cologne');
   });
 });

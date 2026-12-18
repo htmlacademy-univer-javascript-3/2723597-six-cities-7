@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import OffersList from '../offer/offers-list';
 import Map from '../map/map';
 import Spinner from '../spinner/spinner';
+import MainEmpty from './main-empty';
 import SortOptions from '../sort-options/sort-options';
 import { sortOffers } from '../sort-options/sort-offers';
 import { SortType } from '../../constants';
@@ -30,6 +31,10 @@ function MainOffers(): JSX.Element {
         Failed to load offers. The server is unavailable.
       </p>
     );
+  }
+
+  if (offers.length === 0) {
+    return <MainEmpty cityName={city.name} />;
   }
 
   return (

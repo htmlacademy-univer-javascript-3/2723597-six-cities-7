@@ -11,6 +11,9 @@ describe('reducer', () => {
       offers: [],
       isOffersLoading: false,
       isOffersError: false,
+      favoriteOffers: [],
+      isFavoritesLoading: false,
+      isFavoritesError: false,
     });
     expect(state.offer).toEqual({
       offer: null,

@@ -7,15 +7,24 @@ import { makeOffer } from '../../mocks/offer';
 import { reducer } from '../../store/reducer';
 import Favorites from './favorites';
 
+vi.mock('../../store/api-actions', () => ({
+  fetchFavorites: () => ({ type: 'favorites/fetch' }),
+}));
+
 const renderFavorites = (offersState: {
-  offers: ReturnType<typeof makeOffer>[];
-  isOffersLoading: boolean;
-  isOffersError: boolean;
+  favoriteOffers: ReturnType<typeof makeOffer>[];
+  isFavoritesLoading: boolean;
+  isFavoritesError: boolean;
 }) => {
   const store = configureStore({
     reducer,
     preloadedState: {
-      offers: offersState,
+      offers: {
+        offers: [],
+        isOffersLoading: false,
+        isOffersError: false,
+        ...offersState,
+      },
     },
   });
 
@@ -33,13 +42,13 @@ const renderFavorites = (offersState: {
 
 describe('Favorites', () => {
   it('renders a spinner while offers are loading', () => {
-    renderFavorites({ offers: [], isOffersLoading: true, isOffersError: false });
+    renderFavorites({ favoriteOffers: [], isFavoritesLoading: true, isFavoritesError: false });
 
     expect(screen.getByRole('status', { name: 'Loading offers' })).toBeInTheDocument();
   });
 
   it('renders an error when the server is unavailable', () => {
-    renderFavorites({ offers: [], isOffersLoading: false, isOffersError: true });
+    renderFavorites({ favoriteOffers: [], isFavoritesLoading: false, isFavoritesError: true });
 
     expect(screen.getByText('Failed to load offers. The server is unavailable.')).toBeInTheDocument();
   });
@@ -47,15 +56,15 @@ describe('Favorites', () => {
   it('renders saved offers and opens the main page from the city link', async () => {
     const user = userEvent.setup();
     renderFavorites({
-      offers: [makeOffer({ isFavorite: true, title: 'Saved apartment' })],
-      isOffersLoading: false,
-      isOffersError: false,
+      favoriteOffers: [makeOffer({ isFavorite: true, title: 'Saved apartment' })],
+      isFavoritesLoading: false,
+      isFavoritesError: false,
     });
 
     expect(screen.getByRole('heading', { name: 'Saved listing' })).toBeInTheDocument();
     expect(screen.getByText('Saved apartment')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: 'Amsterdam' }));
+    await user.click(screen.getByRole('link', { name: 'Paris' }));
 
     expect(screen.getByRole('heading', { name: 'Main page' })).toBeInTheDocument();
   });
