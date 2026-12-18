@@ -43,6 +43,8 @@ const renderLogin = (authorizationStatus: AuthorizationStatus = AuthorizationSta
       </MemoryRouter>
     </Provider>
   );
+
+  return store;
 };
 
 describe('Login', () => {
@@ -126,5 +128,17 @@ describe('Login', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(await screen.findByText('Email is invalid')).toBeInTheDocument();
+  });
+
+  it('opens the main page with a random city selected', async () => {
+    const user = userEvent.setup();
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    const store = renderLogin();
+
+    await user.click(screen.getByRole('link', { name: 'Cologne' }));
+
+    expect(screen.getByRole('heading', { name: 'Main page' })).toBeInTheDocument();
+    expect(store.getState().city.name).toBe('Cologne');
+    randomSpy.mockRestore();
   });
 });

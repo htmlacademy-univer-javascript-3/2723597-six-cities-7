@@ -72,6 +72,7 @@ function CommentForm({ offerId }: CommentFormProps): JSX.Element {
               id={id}
               type="radio"
               checked={rating === value}
+              disabled={isSubmitting}
               onChange={handleRatingChange}
             />
             <label htmlFor={id} className="reviews__rating-label form__rating-label" title={title}>
@@ -89,6 +90,7 @@ function CommentForm({ offerId }: CommentFormProps): JSX.Element {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={comment}
         maxLength={COMMENT_MAX_LENGTH}
+        disabled={isSubmitting}
         onChange={handleCommentChange}
       >
       </textarea>

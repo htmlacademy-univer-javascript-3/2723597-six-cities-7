@@ -81,6 +81,8 @@ export const SortType = {
 
 export type SortType = typeof SortType[keyof typeof SortType];
 
+export const MAX_OFFER_IMAGES = 6;
+
 export const TILE_LAYER_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 export const TILE_LAYER_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
