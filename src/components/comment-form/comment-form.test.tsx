@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -61,5 +61,31 @@ describe('CommentForm', () => {
 
     expect(postReviewMock).toHaveBeenCalledWith('1', { comment, rating: 5 });
     expect(screen.getByPlaceholderText('Tell how was your stay, what you like and what can be improved')).toHaveValue('');
+  });
+
+  it('blocks the form while the review is sending', async () => {
+    const user = userEvent.setup();
+    const comment = 'A quiet cozy place with a bright kitchen and a comfortable bed.';
+    let finishReview: (value?: void | PromiseLike<void>) => void = () => undefined;
+    postReviewMock.mockImplementation(() => () => new Promise<void>((resolve) => {
+      finishReview = resolve;
+    }));
+    renderForm();
+    const reviewField = screen.getByPlaceholderText('Tell how was your stay, what you like and what can be improved');
+
+    await user.click(screen.getByTitle('perfect'));
+    await user.click(reviewField);
+    await user.paste(comment);
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+    expect(reviewField).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
+
+    finishReview();
+
+    await waitFor(() => {
+      expect(reviewField).toBeEnabled();
+    });
+    expect(reviewField).toHaveValue('');
   });
 });

@@ -11,7 +11,9 @@ import type { Review } from '../../types/review';
 import OfferPage from './offer';
 
 vi.mock('../map/map', () => ({
-  default: () => <div data-testid="map" />,
+  default: ({ offers, activeOfferId }: { offers: { id: string }[]; activeOfferId?: string | null }) => (
+    <div data-testid="map" data-offer-ids={offers.map((item) => item.id).join(',')} data-active-offer-id={activeOfferId ?? ''} />
+  ),
 }));
 
 vi.mock('../../store/api-actions', () => ({
@@ -99,7 +101,23 @@ describe('OfferPage', () => {
     expect(screen.getByText('Nearby loft')).toBeInTheDocument();
     expect(screen.getByText(reviews[0].comment)).toBeInTheDocument();
     expect(screen.queryByText('Your review')).not.toBeInTheDocument();
-    expect(screen.getByTestId('map')).toBeInTheDocument();
+    expect(screen.getByTestId('map')).toHaveAttribute('data-offer-ids', '2,1');
+    expect(screen.getByTestId('map')).toHaveAttribute('data-active-offer-id', '1');
+  });
+
+  it('shows one bedroom, one adult and at most six photos', () => {
+    renderOffer('/offer/1', {
+      offer: makeOffer({
+        id: '1',
+        bedrooms: 1,
+        maxAdults: 1,
+        images: ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '7.jpg'],
+      }),
+    });
+
+    expect(screen.getByText('1 Bedroom')).toBeInTheDocument();
+    expect(screen.getByText('Max 1 adult')).toBeInTheDocument();
+    expect(screen.getAllByAltText('Beautiful apartment')).toHaveLength(6);
   });
 
   it('shows the review form for an authorized user', () => {

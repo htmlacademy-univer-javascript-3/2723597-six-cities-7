@@ -40,8 +40,13 @@ export const fetchFavorites = (): AppThunk => async (dispatch, _getState, api) =
 
 export const changeFavoriteStatus = (offerId: string, isFavorite: boolean): AppThunk => async (dispatch, _getState, api) => {
   const status = isFavorite ? 1 : 0;
-  const { data } = await api.post<Offer>(`/favorite/${offerId}/${status}`);
-  dispatch(updateOffer(data));
+
+  try {
+    const { data } = await api.post<Offer>(`/favorite/${offerId}/${status}`);
+    dispatch(updateOffer(data));
+  } catch {
+    // The bookmark keeps its previous state when the request fails.
+  }
 };
 
 export const checkAuth = (): AppThunk => async (dispatch, _getState, api) => {
@@ -101,7 +106,7 @@ export const postReview = (offerId: string, review: CommentData): AppThunk => as
 
 export const logout = (): AppThunk => async (dispatch, _getState, api) => {
   try {
-    await api.delete('/login');
+    await api.delete('/logout');
   } finally {
     dropToken();
     dispatch(fillFavorites([]));

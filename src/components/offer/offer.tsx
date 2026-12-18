@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useParams } from 'react-router-dom';
 import classNames from 'classnames';
@@ -9,7 +9,7 @@ import Map from '../map/map';
 import Header from '../header/header';
 import Spinner from '../spinner/spinner';
 import OffersList from './offers-list';
-import { AuthorizationStatus } from '../../constants';
+import { AuthorizationStatus, MAX_OFFER_IMAGES } from '../../constants';
 import { fetchOffer } from '../../store/api-actions';
 import type { AppDispatch } from '../../store';
 import { getAuthorizationStatus, getNearbyOffers, getOffer, getOfferError, getOfferLoading, getOfferNotFound, getReviews } from '../../store/selectors';
@@ -24,7 +24,6 @@ function OfferPage(): JSX.Element {
   const isOfferNotFound = useSelector(getOfferNotFound);
   const isOfferError = useSelector(getOfferError);
   const authorizationStatus = useSelector(getAuthorizationStatus);
-  const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -61,6 +60,9 @@ function OfferPage(): JSX.Element {
 
   const ratingWidth = `${Math.round(rating) * 20}%`;
   const offerType = type.charAt(0).toUpperCase() + type.slice(1);
+  const bedroomsLabel = `${bedrooms} ${bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}`;
+  const adultsLabel = `Max ${maxAdults} ${maxAdults === 1 ? 'adult' : 'adults'}`;
+  const galleryImages = images.slice(0, MAX_OFFER_IMAGES);
 
   return (
     <div className="page">
@@ -69,7 +71,7 @@ function OfferPage(): JSX.Element {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {images.map((image) => (
+              {galleryImages.map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={title} />
                 </div>
@@ -101,10 +103,10 @@ function OfferPage(): JSX.Element {
                   {offerType}
                 </li>
                 <li className="offer__feature offer__feature--bedrooms">
-                  {bedrooms} Bedrooms
+                  {bedroomsLabel}
                 </li>
                 <li className="offer__feature offer__feature--adults">
-                  Max {maxAdults} adults
+                  {adultsLabel}
                 </li>
               </ul>
               <div className="offer__price">
@@ -155,13 +157,13 @@ function OfferPage(): JSX.Element {
             </div>
           </div>
           <section className="offer__map map">
-            <Map city={offer.city} offers={nearbyOffers} activeOfferId={activeOfferId} />
+            <Map city={offer.city} offers={[...nearbyOffers, offer]} activeOfferId={offer.id} />
           </section>
         </section>
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
-            <OffersList offers={nearbyOffers} variant="near" onActiveOfferChange={setActiveOfferId} />
+            <OffersList offers={nearbyOffers} variant="near" />
           </section>
         </div>
       </main>
