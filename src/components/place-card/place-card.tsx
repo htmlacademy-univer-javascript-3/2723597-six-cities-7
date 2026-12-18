@@ -1,23 +1,37 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import classNames from 'classnames';
+import BookmarkButton from '../bookmark-button/bookmark-button';
 import type { Offer } from '../../types/offer';
 import { getOfferRoute } from '../../constants';
 
 type PlaceCardProps = {
   offer: Offer;
-  variant?: 'cities' | 'near';
+  variant?: 'cities' | 'near' | 'favorites';
   onActiveOfferChange?: (offerId: string | null) => void;
 };
 
 const cardClassName = {
   cities: 'cities__card place-card',
   near: 'near-places__card place-card',
+  favorites: 'favorites__card place-card',
 } as const;
 
 const imageWrapperClassName = {
   cities: 'cities__image-wrapper place-card__image-wrapper',
   near: 'near-places__image-wrapper place-card__image-wrapper',
+  favorites: 'favorites__image-wrapper place-card__image-wrapper',
+} as const;
+
+const infoClassName = {
+  cities: 'place-card__info',
+  near: 'place-card__info',
+  favorites: 'favorites__card-info place-card__info',
+} as const;
+
+const imageSize = {
+  cities: { width: 260, height: 200 },
+  near: { width: 260, height: 200 },
+  favorites: { width: 150, height: 110 },
 } as const;
 
 function PlaceCard({ offer, variant = 'cities', onActiveOfferChange }: PlaceCardProps): JSX.Element {
@@ -44,26 +58,16 @@ function PlaceCard({ offer, variant = 'cities', onActiveOfferChange }: PlaceCard
       )}
       <div className={imageWrapperClassName[variant]}>
         <Link to={getOfferRoute(id)}>
-          <img className="place-card__image" src={previewImage} width={260} height={200} alt="Place image" />
+          <img className="place-card__image" src={previewImage} width={imageSize[variant].width} height={imageSize[variant].height} alt="Place image" />
         </Link>
       </div>
-      <div className="place-card__info">
+      <div className={infoClassName[variant]}>
         <div className="place-card__price-wrapper">
           <div className="place-card__price">
             <b className="place-card__price-value">&euro;{price}</b>
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
-          <button
-            className={classNames('place-card__bookmark-button', 'button', {
-              'place-card__bookmark-button--active': isFavorite,
-            })}
-            type="button"
-          >
-            <svg className="place-card__bookmark-icon" width={18} height={19}>
-              <use xlinkHref="#icon-bookmark"></use>
-            </svg>
-            <span className="visually-hidden">{isFavorite ? 'In bookmarks' : 'To bookmarks'}</span>
-          </button>
+          <BookmarkButton offerId={id} isFavorite={isFavorite} />
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">

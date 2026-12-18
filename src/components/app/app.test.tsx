@@ -18,7 +18,7 @@ describe('App', () => {
       </Provider>
     );
 
-    expect(screen.getByText(/places to stay in Paris/)).toBeInTheDocument();
-    expect(screen.getByTestId('map')).toBeInTheDocument();
+    expect(screen.getByText('No places to stay available')).toBeInTheDocument();
+    expect(screen.getByText(/in Paris/)).toBeInTheDocument();
   });
 });

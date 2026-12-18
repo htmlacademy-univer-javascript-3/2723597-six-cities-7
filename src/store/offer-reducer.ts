@@ -51,6 +51,12 @@ const offerReducer = (state: OfferState = initialState, action: Action): OfferSt
         ...state,
         reviews: action.payload,
       };
+    case ActionType.UpdateOffer:
+      return {
+        ...state,
+        offer: state.offer?.id === action.payload.id ? { ...state.offer, ...action.payload } : state.offer,
+        nearbyOffers: state.nearbyOffers.map((offer) => offer.id === action.payload.id ? { ...offer, ...action.payload } : offer),
+      };
     default:
       return state;
   }

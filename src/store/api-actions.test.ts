@@ -6,8 +6,8 @@ import type { ThunkDispatch } from '@reduxjs/toolkit';
 import thunk from 'redux-thunk';
 import { makeOffer } from '../mocks/offer';
 import { reviews } from '../mocks/reviews';
-import { fillOffers, offerFailed, offerLoaded, offerNotFound, offerRequest, reviewsLoaded, setOffersError, setOffersLoading, type Action } from './action';
-import { fetchOffer, fetchOffers, postReview } from './api-actions';
+import { fillFavorites, fillOffers, offerFailed, offerLoaded, offerNotFound, offerRequest, reviewsLoaded, setFavoritesError, setFavoritesLoading, setOffersError, setOffersLoading, updateOffer, type Action } from './action';
+import { changeFavoriteStatus, fetchFavorites, fetchOffer, fetchOffers, postReview } from './api-actions';
 import type { State } from './reducer';
 
 type AppThunkDispatch = ThunkDispatch<State, AxiosInstance, Action>;
@@ -128,6 +128,67 @@ describe('postReview', () => {
 
     expect(store.getActions()).toEqual([
       reviewsLoaded([reviews[0], reviews[1]]),
+    ]);
+  });
+});
+
+describe('fetchFavorites', () => {
+  const api = axios.create();
+  const mockAPI = new MockAdapter(api);
+  const middlewares = [thunk.withExtraArgument(api)];
+  const mockStore = configureMockStore<State, Action, AppThunkDispatch>(middlewares);
+
+  beforeEach(() => {
+    mockAPI.reset();
+  });
+
+  it('loads favorite offers', async () => {
+    const offer = makeOffer({ isFavorite: true });
+    mockAPI.onGet('/favorite').reply(200, [offer]);
+    const store = mockStore();
+
+    await store.dispatch(fetchFavorites());
+
+    expect(store.getActions()).toEqual([
+      setFavoritesLoading(true),
+      fillFavorites([offer]),
+      setFavoritesLoading(false),
+    ]);
+  });
+
+  it('sets the error when favorites cannot be loaded', async () => {
+    mockAPI.onGet('/favorite').reply(500);
+    const store = mockStore();
+
+    await store.dispatch(fetchFavorites());
+
+    expect(store.getActions()).toEqual([
+      setFavoritesLoading(true),
+      setFavoritesError(true),
+      setFavoritesLoading(false),
+    ]);
+  });
+});
+
+describe('changeFavoriteStatus', () => {
+  const api = axios.create();
+  const mockAPI = new MockAdapter(api);
+  const middlewares = [thunk.withExtraArgument(api)];
+  const mockStore = configureMockStore<State, Action, AppThunkDispatch>(middlewares);
+
+  beforeEach(() => {
+    mockAPI.reset();
+  });
+
+  it('updates the offer after adding it to favorites', async () => {
+    const offer = makeOffer({ id: '1', isFavorite: true });
+    mockAPI.onPost('/favorite/1/1').reply(200, offer);
+    const store = mockStore();
+
+    await store.dispatch(changeFavoriteStatus('1', true));
+
+    expect(store.getActions()).toEqual([
+      updateOffer(offer),
     ]);
   });
 });

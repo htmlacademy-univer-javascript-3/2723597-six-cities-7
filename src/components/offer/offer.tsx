@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useParams } from 'react-router-dom';
 import classNames from 'classnames';
+import BookmarkButton from '../bookmark-button/bookmark-button';
 import CommentForm from '../comment-form/comment-form';
 import ReviewsList from '../review/reviews-list';
 import Map from '../map/map';
@@ -86,17 +87,7 @@ function OfferPage(): JSX.Element {
                 <h1 className="offer__name">
                   {title}
                 </h1>
-                <button
-                  className={classNames('offer__bookmark-button', 'button', {
-                    'offer__bookmark-button--active': isFavorite,
-                  })}
-                  type="button"
-                >
-                  <svg className="offer__bookmark-icon" width={31} height={33}>
-                    <use xlinkHref="#icon-bookmark"></use>
-                  </svg>
-                  <span className="visually-hidden">{isFavorite ? 'In bookmarks' : 'To bookmarks'}</span>
-                </button>
+                <BookmarkButton offerId={offer.id} isFavorite={isFavorite} variant="offer" />
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">

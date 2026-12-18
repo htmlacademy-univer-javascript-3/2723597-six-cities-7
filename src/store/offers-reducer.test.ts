@@ -1,6 +1,6 @@
 import { CITIES } from '../constants';
 import { makeOffer } from '../mocks/offer';
-import { changeCity, fillOffers, setOffersError, setOffersLoading } from './action';
+import { changeCity, fillFavorites, fillOffers, setOffersError, setOffersLoading, updateOffer } from './action';
 import { offersReducer } from './offers-reducer';
 
 describe('offersReducer', () => {
@@ -9,6 +9,9 @@ describe('offersReducer', () => {
       offers: [],
       isOffersLoading: false,
       isOffersError: false,
+      favoriteOffers: [],
+      isFavoritesLoading: false,
+      isFavoritesError: false,
     });
   });
 
@@ -27,6 +30,27 @@ describe('offersReducer', () => {
 
   it('sets the error flag', () => {
     expect(offersReducer(undefined, setOffersError(true)).isOffersError).toBe(true);
+  });
+
+  it('adds and removes a favorite offer', () => {
+    const offer = makeOffer({ id: '1', isFavorite: false });
+    const listed = offersReducer(undefined, fillOffers([offer]));
+    const favorite = { ...offer, isFavorite: true };
+    const added = offersReducer(listed, updateOffer(favorite));
+
+    expect(added.offers[0].isFavorite).toBe(true);
+    expect(added.favoriteOffers).toEqual([favorite]);
+
+    const removed = offersReducer(added, updateOffer(offer));
+
+    expect(removed.offers[0].isFavorite).toBe(false);
+    expect(removed.favoriteOffers).toEqual([]);
+  });
+
+  it('replaces the favorite list', () => {
+    const offer = makeOffer({ isFavorite: true });
+
+    expect(offersReducer(undefined, fillFavorites([offer])).favoriteOffers).toEqual([offer]);
   });
 
   it('ignores actions from other domains', () => {

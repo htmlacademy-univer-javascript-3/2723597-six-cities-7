@@ -8,6 +8,10 @@ export const ActionType = {
   FillOffers: 'offers/fill',
   SetOffersLoading: 'offers/setLoading',
   SetOffersError: 'offers/setError',
+  FillFavorites: 'offers/fillFavorites',
+  SetFavoritesLoading: 'offers/setFavoritesLoading',
+  SetFavoritesError: 'offers/setFavoritesError',
+  UpdateOffer: 'offers/update',
   RequireAuthorization: 'user/requireAuthorization',
   OfferRequest: 'offer/request',
   OfferLoaded: 'offer/loaded',
@@ -34,6 +38,26 @@ export type SetOffersLoadingAction = {
 export type SetOffersErrorAction = {
   type: typeof ActionType.SetOffersError;
   payload: boolean;
+};
+
+export type FillFavoritesAction = {
+  type: typeof ActionType.FillFavorites;
+  payload: Offer[];
+};
+
+export type SetFavoritesLoadingAction = {
+  type: typeof ActionType.SetFavoritesLoading;
+  payload: boolean;
+};
+
+export type SetFavoritesErrorAction = {
+  type: typeof ActionType.SetFavoritesError;
+  payload: boolean;
+};
+
+export type UpdateOfferAction = {
+  type: typeof ActionType.UpdateOffer;
+  payload: Offer;
 };
 
 export type RequireAuthorizationPayload = {
@@ -74,7 +98,7 @@ export type ReviewsLoadedAction = {
   payload: Review[];
 };
 
-export type Action = ChangeCityAction | FillOffersAction | SetOffersLoadingAction | SetOffersErrorAction | RequireAuthorizationAction | OfferRequestAction | OfferLoadedAction | OfferNotFoundAction | OfferFailedAction | ReviewsLoadedAction;
+export type Action = ChangeCityAction | FillOffersAction | SetOffersLoadingAction | SetOffersErrorAction | FillFavoritesAction | SetFavoritesLoadingAction | SetFavoritesErrorAction | UpdateOfferAction | RequireAuthorizationAction | OfferRequestAction | OfferLoadedAction | OfferNotFoundAction | OfferFailedAction | ReviewsLoadedAction;
 
 export const changeCity = (city: City): ChangeCityAction => ({
   type: ActionType.ChangeCity,
@@ -94,6 +118,26 @@ export const setOffersLoading = (isOffersLoading: boolean): SetOffersLoadingActi
 export const setOffersError = (isOffersError: boolean): SetOffersErrorAction => ({
   type: ActionType.SetOffersError,
   payload: isOffersError,
+});
+
+export const fillFavorites = (offers: Offer[]): FillFavoritesAction => ({
+  type: ActionType.FillFavorites,
+  payload: offers,
+});
+
+export const setFavoritesLoading = (isFavoritesLoading: boolean): SetFavoritesLoadingAction => ({
+  type: ActionType.SetFavoritesLoading,
+  payload: isFavoritesLoading,
+});
+
+export const setFavoritesError = (isFavoritesError: boolean): SetFavoritesErrorAction => ({
+  type: ActionType.SetFavoritesError,
+  payload: isFavoritesError,
+});
+
+export const updateOffer = (offer: Offer): UpdateOfferAction => ({
+  type: ActionType.UpdateOffer,
+  payload: offer,
 });
 
 export const offerRequest = (): OfferRequestAction => ({

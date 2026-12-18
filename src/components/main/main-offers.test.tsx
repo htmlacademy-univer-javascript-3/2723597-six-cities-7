@@ -20,6 +20,9 @@ describe('MainOffers', () => {
           offers: [],
           isOffersLoading: true,
           isOffersError: false,
+          favoriteOffers: [],
+          isFavoritesLoading: false,
+          isFavoritesError: false,
         },
       },
     });
@@ -41,6 +44,9 @@ describe('MainOffers', () => {
           offers: [],
           isOffersLoading: false,
           isOffersError: true,
+          favoriteOffers: [],
+          isFavoritesLoading: false,
+          isFavoritesError: false,
         },
       },
     });
@@ -54,6 +60,31 @@ describe('MainOffers', () => {
     expect(screen.getByText('Failed to load offers. The server is unavailable.')).toBeInTheDocument();
   });
 
+  it('renders an empty state when the city has no offers', () => {
+    const store = configureStore({
+      reducer,
+      preloadedState: {
+        offers: {
+          offers: [],
+          isOffersLoading: false,
+          isOffersError: false,
+          favoriteOffers: [],
+          isFavoritesLoading: false,
+          isFavoritesError: false,
+        },
+      },
+    });
+
+    render(
+      <Provider store={store}>
+        <MainOffers />
+      </Provider>
+    );
+
+    expect(screen.getByText('No places to stay available')).toBeInTheDocument();
+    expect(screen.getByText('We could not find any property available at the moment in Paris')).toBeInTheDocument();
+  });
+
   it('renders offers for the selected city', () => {
     const store = configureStore({
       reducer,
@@ -62,6 +93,9 @@ describe('MainOffers', () => {
           offers: [makeOffer({ title: 'Paris apartment' })],
           isOffersLoading: false,
           isOffersError: false,
+          favoriteOffers: [],
+          isFavoritesLoading: false,
+          isFavoritesError: false,
         },
       },
     });
@@ -92,6 +126,9 @@ describe('MainOffers', () => {
           ],
           isOffersLoading: false,
           isOffersError: false,
+          favoriteOffers: [],
+          isFavoritesLoading: false,
+          isFavoritesError: false,
         },
       },
     });
