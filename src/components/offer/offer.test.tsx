@@ -1,27 +1,54 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AuthorizationStatus } from '../../constants';
 import { makeOffer } from '../../mocks/offer';
+import { reviews } from '../../mocks/reviews';
 import { reducer } from '../../store/reducer';
+import type { Offer } from '../../types/offer';
+import type { Review } from '../../types/review';
 import OfferPage from './offer';
 
 vi.mock('../map/map', () => ({
   default: () => <div data-testid="map" />,
 }));
 
-const renderOffer = (path: string, offers: ReturnType<typeof makeOffer>[] = [], flags?: {
-  isOffersLoading?: boolean;
-  isOffersError?: boolean;
-}) => {
+vi.mock('../../store/api-actions', () => ({
+  fetchOffer: () => ({ type: 'offer/fetch' }),
+}));
+
+type OfferState = {
+  offer: Offer | null;
+  nearbyOffers: Offer[];
+  reviews: Review[];
+  isOfferLoading: boolean;
+  isOfferNotFound: boolean;
+  isOfferError: boolean;
+  authorizationStatus?: AuthorizationStatus;
+};
+
+const renderOffer = (path: string, offerState?: Partial<OfferState>) => {
   const store = configureStore({
     reducer,
     preloadedState: {
-      offers: {
-        offers,
-        isOffersLoading: flags?.isOffersLoading ?? false,
-        isOffersError: flags?.isOffersError ?? false,
+      offer: {
+        offer: offerState?.offer ?? null,
+        nearbyOffers: offerState?.nearbyOffers ?? [],
+        reviews: offerState?.reviews ?? [],
+        isOfferLoading: offerState?.isOfferLoading ?? false,
+        isOfferNotFound: offerState?.isOfferNotFound ?? false,
+        isOfferError: offerState?.isOfferError ?? false,
+      },
+      user: {
+        authorizationStatus: offerState?.authorizationStatus ?? AuthorizationStatus.Unknown,
+        user: offerState?.authorizationStatus === AuthorizationStatus.Auth ? {
+          name: 'Oliver',
+          avatarUrl: 'img/avatar.svg',
+          isPro: false,
+          email: 'oliver@mail.com',
+          token: 'secret-token',
+        } : null,
       },
     },
   });
@@ -32,6 +59,7 @@ const renderOffer = (path: string, offers: ReturnType<typeof makeOffer>[] = [], 
         <Routes>
           <Route path="/offer/:id" element={<OfferPage />} />
           <Route path="/" element={<h1>Main page</h1>} />
+          <Route path="*" element={<h1>404 Not Found</h1>} />
         </Routes>
       </MemoryRouter>
     </Provider>
@@ -40,40 +68,46 @@ const renderOffer = (path: string, offers: ReturnType<typeof makeOffer>[] = [], 
 
 describe('OfferPage', () => {
   it('renders a spinner while offers are loading', () => {
-    renderOffer('/offer/1', [], { isOffersLoading: true });
+    renderOffer('/offer/1', { isOfferLoading: true });
 
     expect(screen.getByRole('status', { name: 'Loading offers' })).toBeInTheDocument();
   });
 
   it('renders an error when the server is unavailable', () => {
-    renderOffer('/offer/1', [], { isOffersError: true });
+    renderOffer('/offer/1', { isOfferError: true });
 
     expect(screen.getByText('Failed to load offers. The server is unavailable.')).toBeInTheDocument();
   });
 
-  it('opens the main page when the offer is missing', async () => {
-    const user = userEvent.setup();
-    renderOffer('/offer/missing');
+  it('redirects to the not found page when the offer does not exist', () => {
+    renderOffer('/offer/missing', { isOfferNotFound: true });
 
-    expect(screen.getByRole('heading', { name: 'Offer not found' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('link', { name: 'Go to main page' }));
-
-    expect(screen.getByRole('heading', { name: 'Main page' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '404 Not Found' })).toBeInTheDocument();
   });
 
   it('renders the offer, reviews and nearby places', () => {
-    renderOffer('/offer/1', [
-      makeOffer({ id: '1', title: 'Beautiful apartment', description: 'A quiet place' }),
-      makeOffer({ id: '2', title: 'Nearby loft' }),
-    ]);
+    renderOffer('/offer/1', {
+      offer: makeOffer({ id: '1', title: 'Beautiful apartment', description: 'A quiet place' }),
+      nearbyOffers: [makeOffer({ id: '2', title: 'Nearby loft' })],
+      reviews: [reviews[0]],
+    });
 
     expect(screen.getByRole('heading', { name: 'Beautiful apartment' })).toBeInTheDocument();
     expect(screen.getByText('A quiet place')).toBeInTheDocument();
     expect(screen.getByText('Heating')).toBeInTheDocument();
     expect(screen.getByText('2 Bedrooms')).toBeInTheDocument();
     expect(screen.getByText('Nearby loft')).toBeInTheDocument();
-    expect(screen.getByText(/Reviews/)).toBeInTheDocument();
+    expect(screen.getByText(reviews[0].comment)).toBeInTheDocument();
+    expect(screen.queryByText('Your review')).not.toBeInTheDocument();
     expect(screen.getByTestId('map')).toBeInTheDocument();
+  });
+
+  it('shows the review form for an authorized user', () => {
+    renderOffer('/offer/1', {
+      offer: makeOffer({ id: '1' }),
+      authorizationStatus: AuthorizationStatus.Auth,
+    });
+
+    expect(screen.getByText('Your review')).toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import type { AuthorizationStatus } from '../constants';
 import type { IAuthData } from '../components/types/auth';
 import type { City, Offer } from '../types/offer';
+import type { Review } from '../types/review';
 
 export const ActionType = {
   ChangeCity: 'city/change',
@@ -8,6 +9,11 @@ export const ActionType = {
   SetOffersLoading: 'offers/setLoading',
   SetOffersError: 'offers/setError',
   RequireAuthorization: 'user/requireAuthorization',
+  OfferRequest: 'offer/request',
+  OfferLoaded: 'offer/loaded',
+  OfferNotFound: 'offer/notFound',
+  OfferFailed: 'offer/failed',
+  ReviewsLoaded: 'offer/reviewsLoaded',
 } as const;
 
 export type ChangeCityAction = {
@@ -40,7 +46,35 @@ export type RequireAuthorizationAction = {
   payload: RequireAuthorizationPayload;
 };
 
-export type Action = ChangeCityAction | FillOffersAction | SetOffersLoadingAction | SetOffersErrorAction | RequireAuthorizationAction;
+export type OfferLoadedPayload = {
+  offer: Offer;
+  nearbyOffers: Offer[];
+  reviews: Review[];
+};
+
+export type OfferRequestAction = {
+  type: typeof ActionType.OfferRequest;
+};
+
+export type OfferLoadedAction = {
+  type: typeof ActionType.OfferLoaded;
+  payload: OfferLoadedPayload;
+};
+
+export type OfferNotFoundAction = {
+  type: typeof ActionType.OfferNotFound;
+};
+
+export type OfferFailedAction = {
+  type: typeof ActionType.OfferFailed;
+};
+
+export type ReviewsLoadedAction = {
+  type: typeof ActionType.ReviewsLoaded;
+  payload: Review[];
+};
+
+export type Action = ChangeCityAction | FillOffersAction | SetOffersLoadingAction | SetOffersErrorAction | RequireAuthorizationAction | OfferRequestAction | OfferLoadedAction | OfferNotFoundAction | OfferFailedAction | ReviewsLoadedAction;
 
 export const changeCity = (city: City): ChangeCityAction => ({
   type: ActionType.ChangeCity,
@@ -60,6 +94,28 @@ export const setOffersLoading = (isOffersLoading: boolean): SetOffersLoadingActi
 export const setOffersError = (isOffersError: boolean): SetOffersErrorAction => ({
   type: ActionType.SetOffersError,
   payload: isOffersError,
+});
+
+export const offerRequest = (): OfferRequestAction => ({
+  type: ActionType.OfferRequest,
+});
+
+export const offerLoaded = (payload: OfferLoadedPayload): OfferLoadedAction => ({
+  type: ActionType.OfferLoaded,
+  payload,
+});
+
+export const offerNotFound = (): OfferNotFoundAction => ({
+  type: ActionType.OfferNotFound,
+});
+
+export const offerFailed = (): OfferFailedAction => ({
+  type: ActionType.OfferFailed,
+});
+
+export const reviewsLoaded = (reviews: Review[]): ReviewsLoadedAction => ({
+  type: ActionType.ReviewsLoaded,
+  payload: reviews,
 });
 
 export const requireAuthorization = (

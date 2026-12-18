@@ -1,4 +1,14 @@
 import { Fragment, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useDispatch } from 'react-redux';
+import { postReview } from '../../store/api-actions';
+import type { AppDispatch } from '../../store';
+
+const COMMENT_MIN_LENGTH = 50;
+const COMMENT_MAX_LENGTH = 300;
+
+type CommentFormProps = {
+  offerId: string;
+};
 
 const RATINGS = [
   { value: '5', id: '5-stars', title: 'perfect' },
@@ -8,9 +18,15 @@ const RATINGS = [
   { value: '1', id: '1-star', title: 'terribly' },
 ] as const;
 
-function CommentForm(): JSX.Element {
+function CommentForm({ offerId }: CommentFormProps): JSX.Element {
+  const dispatch = useDispatch<AppDispatch>();
   const [rating, setRating] = useState('');
   const [comment, setComment] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isFormValid = rating !== ''
+    && comment.length >= COMMENT_MIN_LENGTH
+    && comment.length <= COMMENT_MAX_LENGTH;
 
   const handleRatingChange = (event: ChangeEvent<HTMLInputElement>) => {
     setRating(event.target.value);
@@ -22,6 +38,25 @@ function CommentForm(): JSX.Element {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+
+    if (!isFormValid || isSubmitting) {
+      return;
+    }
+
+    setErrorMessage('');
+    setIsSubmitting(true);
+
+    dispatch(postReview(offerId, { comment, rating: Number(rating) }))
+      .then(() => {
+        setRating('');
+        setComment('');
+      })
+      .catch(() => {
+        setErrorMessage('Failed to post review');
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
   };
 
   return (
@@ -53,6 +88,7 @@ function CommentForm(): JSX.Element {
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={comment}
+        maxLength={COMMENT_MAX_LENGTH}
         onChange={handleCommentChange}
       >
       </textarea>
@@ -60,7 +96,10 @@ function CommentForm(): JSX.Element {
         <p className="reviews__help">
           To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">50 characters</b>.
         </p>
-        <button className="reviews__submit form__submit button" type="submit" disabled>Submit</button>
+        {errorMessage && (
+          <p style={{ color: '#c30', margin: '0 0 15px' }}>{errorMessage}</p>
+        )}
+        <button className="reviews__submit form__submit button" type="submit" disabled={!isFormValid || isSubmitting}>Submit</button>
       </div>
     </form>
   );

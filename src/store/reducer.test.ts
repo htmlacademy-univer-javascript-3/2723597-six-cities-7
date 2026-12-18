@@ -12,6 +12,14 @@ describe('reducer', () => {
       isOffersLoading: false,
       isOffersError: false,
     });
+    expect(state.offer).toEqual({
+      offer: null,
+      nearbyOffers: [],
+      reviews: [],
+      isOfferLoading: false,
+      isOfferNotFound: false,
+      isOfferError: false,
+    });
     expect(state.user).toEqual({
       authorizationStatus: AuthorizationStatus.Unknown,
       user: null,
