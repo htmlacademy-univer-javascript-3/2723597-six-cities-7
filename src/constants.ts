@@ -72,6 +72,15 @@ export const AppRoute = {
 
 export const getOfferRoute = (id: string): string => `${AppRoute.Offer}/${id}`;
 
+export const SortType = {
+  Popular: 'Popular',
+  PriceLowToHigh: 'Price: low to high',
+  PriceHighToLow: 'Price: high to low',
+  TopRatedFirst: 'Top rated first',
+} as const;
+
+export type SortType = typeof SortType[keyof typeof SortType];
+
 export const TILE_LAYER_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 export const TILE_LAYER_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';

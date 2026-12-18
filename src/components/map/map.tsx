@@ -7,6 +7,7 @@ import { useMap } from '../hooks/use-map';
 type MapProps = {
   city: City;
   offers: Offer[];
+  activeOfferId?: string | null;
 };
 
 const defaultCustomIcon = new Icon({
@@ -15,7 +16,13 @@ const defaultCustomIcon = new Icon({
   iconAnchor: [13.5, 39],
 });
 
-function Map({ city, offers }: MapProps): JSX.Element {
+const activeCustomIcon = new Icon({
+  iconUrl: 'img/pin-active.svg',
+  iconSize: [27, 39],
+  iconAnchor: [13.5, 39],
+});
+
+function Map({ city, offers, activeOfferId = null }: MapProps): JSX.Element {
   const mapRef = useRef<HTMLDivElement>(null);
   const map = useMap(mapRef, city);
 
@@ -29,14 +36,16 @@ function Map({ city, offers }: MapProps): JSX.Element {
           lng: offer.location.longitude,
         });
 
-        marker.setIcon(defaultCustomIcon).addTo(markerLayer);
+        marker
+          .setIcon(offer.id === activeOfferId ? activeCustomIcon : defaultCustomIcon)
+          .addTo(markerLayer);
       });
 
       return () => {
         map.removeLayer(markerLayer);
       };
     }
-  }, [map, offers]);
+  }, [map, offers, activeOfferId]);
 
   return (
     <div

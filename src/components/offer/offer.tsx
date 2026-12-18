@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 import classNames from 'classnames';
@@ -29,6 +29,7 @@ function OfferPage(): JSX.Element {
       .slice(0, NEARBY_OFFERS_COUNT),
     [offers, offer],
   );
+  const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
 
   if (isOffersLoading) {
     return <Spinner />;
@@ -166,13 +167,13 @@ function OfferPage(): JSX.Element {
             </div>
           </div>
           <section className="offer__map map">
-            <Map city={offer.city} offers={nearbyOffers} />
+            <Map city={offer.city} offers={nearbyOffers} activeOfferId={activeOfferId} />
           </section>
         </section>
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
-            <OffersList offers={nearbyOffers} variant="near" />
+            <OffersList offers={nearbyOffers} variant="near" onActiveOfferChange={setActiveOfferId} />
           </section>
         </div>
       </main>

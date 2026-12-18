@@ -5,6 +5,7 @@ import type { Offer } from '../../types/offer';
 type OffersListProps = {
   offers: Offer[];
   variant?: 'cities' | 'near';
+  onActiveOfferChange?: (offerId: string | null) => void;
 };
 
 const listClassName = {
@@ -12,11 +13,12 @@ const listClassName = {
   near: 'near-places__list places__list',
 } as const;
 
-function OffersList({ offers, variant = 'cities' }: OffersListProps): JSX.Element {
+function OffersList({ offers, variant = 'cities', onActiveOfferChange }: OffersListProps): JSX.Element {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const handleActiveOfferChange = useCallback((offerId: string | null) => {
     setActiveOfferId(offerId);
-  }, []);
+    onActiveOfferChange?.(offerId);
+  }, [onActiveOfferChange]);
 
   return (
     <div
