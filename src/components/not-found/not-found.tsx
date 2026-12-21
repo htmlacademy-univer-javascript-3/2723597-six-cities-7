@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { AppRoute } from '../../constants';
 
-function NotFound() {
+function NotFound(): JSX.Element {
   return (
     <div>
       <p>404 Not Found</p>

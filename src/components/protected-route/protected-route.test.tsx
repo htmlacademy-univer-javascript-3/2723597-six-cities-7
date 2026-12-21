@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthorizationStatus } from '../../constants';
 import type { IAuthData } from '../types/auth';
 import { reducer } from '../../store/reducer';
-import { ProtectedRoute } from './protectedRoute';
+import { ProtectedRoute } from './protected-route';
 
 const user: IAuthData = {
   name: 'Oliver',

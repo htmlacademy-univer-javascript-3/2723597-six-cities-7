@@ -1,8 +1,8 @@
-import { memo } from 'react';
+import { memo, type MouseEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
-import { AppRoute, AuthorizationStatus } from '../../constants';
+import { AppRoute, AuthorizationStatus, LOGO_SIZE, LOGO_SRC } from '../../constants';
 import { logout } from '../../store/api-actions';
 import type { AppDispatch } from '../../store';
 import { getAuthorizationStatus, getFavoriteCount, getUser } from '../../store/selectors';
@@ -16,7 +16,7 @@ function Header({ isLogoActive = false }: HeaderProps): JSX.Element {
   const authorizationStatus = useSelector(getAuthorizationStatus);
   const user = useSelector(getUser);
   const favoriteCount = useSelector(getFavoriteCount);
-  const handleSignOut = (event: { preventDefault: () => void }) => {
+  const handleSignOut = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     void dispatch(logout());
   };
@@ -30,7 +30,7 @@ function Header({ isLogoActive = false }: HeaderProps): JSX.Element {
               className={classNames('header__logo-link', { 'header__logo-link--active': isLogoActive })}
               to={AppRoute.Main}
             >
-              <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width={81} height={41} />
+              <img className="header__logo" src={LOGO_SRC} alt="6 cities logo" width={LOGO_SIZE.Header.width} height={LOGO_SIZE.Header.height} />
             </Link>
           </div>
           <nav className="header__nav">

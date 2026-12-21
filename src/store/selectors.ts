@@ -7,7 +7,6 @@ const REVIEWS_MAX_COUNT = 10;
 const selectOffers = (state: State) => state.offers.offers;
 const selectCity = (state: State) => state.city;
 
-export const getOffers = selectOffers;
 export const getCity = selectCity;
 export const getOffersLoading = (state: State) => state.offers.isOffersLoading;
 export const getOffersError = (state: State) => state.offers.isOffersError;
@@ -38,8 +37,15 @@ export const getNearbyOffers = createSelector(
   (nearbyOffers) => nearbyOffers.slice(0, NEARBY_OFFERS_COUNT),
 );
 
+const selectReviews = (state: State) => state.offer.reviews;
+
+export const getReviewsCount = createSelector(
+  [selectReviews],
+  (reviews) => reviews.length,
+);
+
 export const getReviews = createSelector(
-  [(state: State) => state.offer.reviews],
+  [selectReviews],
   (reviews) => [...reviews]
     .sort((reviewA, reviewB) => new Date(reviewB.date).getTime() - new Date(reviewA.date).getTime())
     .slice(0, REVIEWS_MAX_COUNT),

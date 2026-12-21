@@ -8,6 +8,8 @@ function useMap(mapRef: RefObject<HTMLElement>, city: City): Map | null {
   const isRenderedRef = useRef(false);
 
   useEffect(() => {
+    let isMounted = true;
+
     if (mapRef.current !== null && !isRenderedRef.current) {
       const instance = new Map(mapRef.current, {
         center: {
@@ -22,9 +24,17 @@ function useMap(mapRef: RefObject<HTMLElement>, city: City): Map | null {
       });
 
       instance.addLayer(layer);
-      setMap(instance);
+
+      if (isMounted) {
+        setMap(instance);
+      }
+
       isRenderedRef.current = true;
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [mapRef, city]);
 
   useEffect(() => {

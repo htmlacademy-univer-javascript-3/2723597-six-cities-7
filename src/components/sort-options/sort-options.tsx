@@ -1,11 +1,17 @@
-import { memo, useState } from 'react';
+import { memo, useState, type MouseEvent } from 'react';
 import classNames from 'classnames';
-import { SortType } from '../../constants';
+import { IconHref, SORT_CONTROL_TAB_INDEX, SortType } from '../../constants';
+import type { SortTypeChangeHandler } from '../../types/handlers';
 
 type SortOptionsProps = {
   activeSortType: SortType;
-  onSortTypeChange: (sortType: SortType) => void;
+  onSortTypeChange: SortTypeChangeHandler;
 };
+
+const SORT_ARROW_SIZE = {
+  width: 7,
+  height: 4,
+} as const;
 
 function SortOptions({ activeSortType, onSortTypeChange }: SortOptionsProps): JSX.Element {
   const [isOpened, setIsOpened] = useState(false);
@@ -14,8 +20,16 @@ function SortOptions({ activeSortType, onSortTypeChange }: SortOptionsProps): JS
     setIsOpened((opened) => !opened);
   };
 
-  const handleOptionClick = (sortType: SortType) => {
-    onSortTypeChange(sortType);
+  const handleOptionClick = (event: MouseEvent<HTMLLIElement>) => {
+    const selectedSortType = Object.values(SortType).find(
+      (sortType) => sortType === event.currentTarget.dataset.sortType,
+    );
+
+    if (!selectedSortType) {
+      return;
+    }
+
+    onSortTypeChange(selectedSortType);
     setIsOpened(false);
   };
 
@@ -24,12 +38,13 @@ function SortOptions({ activeSortType, onSortTypeChange }: SortOptionsProps): JS
       <span className="places__sorting-caption">Sort by</span>
       <span
         className="places__sorting-type"
-        tabIndex={0}
+        role="button"
+        tabIndex={SORT_CONTROL_TAB_INDEX}
         onClick={handleTypeClick}
       >
         {activeSortType}
-        <svg className="places__sorting-arrow" width={7} height={4}>
-          <use xlinkHref="#icon-arrow-select"></use>
+        <svg className="places__sorting-arrow" width={SORT_ARROW_SIZE.width} height={SORT_ARROW_SIZE.height}>
+          <use xlinkHref={IconHref.ArrowSelect}></use>
         </svg>
       </span>
       <ul
@@ -43,8 +58,9 @@ function SortOptions({ activeSortType, onSortTypeChange }: SortOptionsProps): JS
             className={classNames('places__option', {
               'places__option--active': sortType === activeSortType,
             })}
-            tabIndex={0}
-            onClick={() => handleOptionClick(sortType)}
+            tabIndex={SORT_CONTROL_TAB_INDEX}
+            data-sort-type={sortType}
+            onClick={handleOptionClick}
           >
             {sortType}
           </li>

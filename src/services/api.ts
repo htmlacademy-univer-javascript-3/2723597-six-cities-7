@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance } from 'axios';
+import { AUTH_HEADER } from '../constants';
 import { getToken } from './token';
 
 const BASE_URL = 'https://14.design.htmlacademy.pro/six-cities';
@@ -14,7 +15,7 @@ export const createAPI = (): AxiosInstance => {
     const token = getToken();
 
     if (token && config.headers) {
-      config.headers['X-Token'] = token;
+      config.headers[AUTH_HEADER] = token;
     }
 
     return config;

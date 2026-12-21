@@ -1,0 +1,17 @@
+import { useEffect, useRef, type MutableRefObject } from 'react';
+
+function useIsMounted(): MutableRefObject<boolean> {
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  return isMountedRef;
+}
+
+export { useIsMounted };

@@ -1,14 +1,22 @@
 import { Fragment, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useDispatch } from 'react-redux';
+import ErrorMessage from '../error-message/error-message';
+import { useIsMounted } from '../hooks';
 import { postReview } from '../../store/api-actions';
 import type { AppDispatch } from '../../store';
-
-const COMMENT_MIN_LENGTH = 50;
-const COMMENT_MAX_LENGTH = 300;
+import { EMPTY_VALUE, IconHref } from '../../constants';
 
 type CommentFormProps = {
   offerId: string;
 };
+
+const COMMENT_MIN_LENGTH = 50;
+const COMMENT_MAX_LENGTH = 300;
+const REVIEW_ERROR_MESSAGE = 'Failed to post review';
+const STAR_ICON_SIZE = {
+  width: 37,
+  height: 33,
+} as const;
 
 const RATINGS = [
   { value: '5', id: '5-stars', title: 'perfect' },
@@ -20,11 +28,12 @@ const RATINGS = [
 
 function CommentForm({ offerId }: CommentFormProps): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
-  const [rating, setRating] = useState('');
-  const [comment, setComment] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
+  const isMountedRef = useIsMounted();
+  const [rating, setRating] = useState(EMPTY_VALUE);
+  const [comment, setComment] = useState(EMPTY_VALUE);
+  const [errorMessage, setErrorMessage] = useState(EMPTY_VALUE);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const isFormValid = rating !== ''
+  const isFormValid = rating !== EMPTY_VALUE
     && comment.length >= COMMENT_MIN_LENGTH
     && comment.length <= COMMENT_MAX_LENGTH;
 
@@ -36,26 +45,32 @@ function CommentForm({ offerId }: CommentFormProps): JSX.Element {
     setComment(event.target.value);
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!isFormValid || isSubmitting) {
       return;
     }
 
-    setErrorMessage('');
+    setErrorMessage(EMPTY_VALUE);
     setIsSubmitting(true);
 
     dispatch(postReview(offerId, { comment, rating: Number(rating) }))
       .then(() => {
-        setRating('');
-        setComment('');
+        if (isMountedRef.current) {
+          setRating(EMPTY_VALUE);
+          setComment(EMPTY_VALUE);
+        }
       })
       .catch(() => {
-        setErrorMessage('Failed to post review');
+        if (isMountedRef.current) {
+          setErrorMessage(REVIEW_ERROR_MESSAGE);
+        }
       })
       .finally(() => {
-        setIsSubmitting(false);
+        if (isMountedRef.current) {
+          setIsSubmitting(false);
+        }
       });
   };
 
@@ -76,8 +91,8 @@ function CommentForm({ offerId }: CommentFormProps): JSX.Element {
               onChange={handleRatingChange}
             />
             <label htmlFor={id} className="reviews__rating-label form__rating-label" title={title}>
-              <svg className="form__star-image" width={37} height={33}>
-                <use xlinkHref="#icon-star"></use>
+              <svg className="form__star-image" width={STAR_ICON_SIZE.width} height={STAR_ICON_SIZE.height}>
+                <use xlinkHref={IconHref.Star}></use>
               </svg>
             </label>
           </Fragment>
@@ -96,10 +111,10 @@ function CommentForm({ offerId }: CommentFormProps): JSX.Element {
       </textarea>
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
-          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">50 characters</b>.
+          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">{COMMENT_MIN_LENGTH} characters</b>.
         </p>
         {errorMessage && (
-          <p style={{ color: '#c30', margin: '0 0 15px' }}>{errorMessage}</p>
+          <ErrorMessage message={errorMessage} />
         )}
         <button className="reviews__submit form__submit button" type="submit" disabled={!isFormValid || isSubmitting}>Submit</button>
       </div>

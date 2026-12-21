@@ -120,6 +120,25 @@ describe('OfferPage', () => {
     expect(screen.getAllByAltText('Beautiful apartment')).toHaveLength(6);
   });
 
+  it('shows the total review count and at most ten reviews', () => {
+    const offerReviews = Array.from({ length: 12 }, (_, index) => ({
+      ...reviews[0],
+      id: String(index + 1),
+      date: `2019-04-${String(index + 1).padStart(2, '0')}`,
+      comment: `Review number ${index + 1} with enough text to stay unique.`,
+    }));
+
+    renderOffer('/offer/1', {
+      offer: makeOffer({ id: '1' }),
+      reviews: offerReviews,
+    });
+
+    expect(screen.getByRole('heading', { name: 'Reviews · 12' })).toBeInTheDocument();
+    expect(screen.getAllByText(/Review number/)).toHaveLength(10);
+    expect(screen.getByText('Review number 12 with enough text to stay unique.')).toBeInTheDocument();
+    expect(screen.queryByText('Review number 1 with enough text to stay unique.')).not.toBeInTheDocument();
+  });
+
   it('shows the review form for an authorized user', () => {
     renderOffer('/offer/1', {
       offer: makeOffer({ id: '1' }),

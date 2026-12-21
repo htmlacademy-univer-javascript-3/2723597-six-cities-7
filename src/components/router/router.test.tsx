@@ -106,4 +106,10 @@ describe('routing', () => {
 
     expect(screen.getByText('404 Not Found')).toBeInTheDocument();
   });
+
+  it('renders the not found page for the 404 route', () => {
+    renderRoute('/404');
+
+    expect(screen.getByText('404 Not Found')).toBeInTheDocument();
+  });
 });

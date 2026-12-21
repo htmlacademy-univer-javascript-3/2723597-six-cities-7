@@ -8,11 +8,16 @@ import ReviewsList from '../review/reviews-list';
 import Map from '../map/map';
 import Header from '../header/header';
 import Spinner from '../spinner/spinner';
+import ErrorMessage from '../error-message/error-message';
 import OffersList from './offers-list';
-import { AuthorizationStatus, MAX_OFFER_IMAGES } from '../../constants';
+import { AppRoute, AuthorizationStatus, BookmarkButtonVariant, ErrorMessageVariant, MAX_OFFER_IMAGES, OffersListVariant, SINGULAR_COUNT } from '../../constants';
 import { fetchOffer } from '../../store/api-actions';
 import type { AppDispatch } from '../../store';
-import { getAuthorizationStatus, getNearbyOffers, getOffer, getOfferError, getOfferLoading, getOfferNotFound, getReviews } from '../../store/selectors';
+import { getAuthorizationStatus, getNearbyOffers, getOffer, getOfferError, getOfferLoading, getOfferNotFound, getReviews, getReviewsCount } from '../../store/selectors';
+import { getOfferTypeLabel, getRatingWidth } from '../../utils';
+
+const SERVER_ERROR_MESSAGE = 'Failed to load offers. The server is unavailable.';
+const HOST_AVATAR_SIZE = 74;
 
 function OfferPage(): JSX.Element {
   const { id } = useParams();
@@ -20,6 +25,7 @@ function OfferPage(): JSX.Element {
   const offer = useSelector(getOffer);
   const nearbyOffers = useSelector(getNearbyOffers);
   const reviews = useSelector(getReviews);
+  const reviewsCount = useSelector(getReviewsCount);
   const isOfferLoading = useSelector(getOfferLoading);
   const isOfferNotFound = useSelector(getOfferNotFound);
   const isOfferError = useSelector(getOfferError);
@@ -32,11 +38,11 @@ function OfferPage(): JSX.Element {
   }, [id, dispatch]);
 
   if (isOfferNotFound) {
-    return <Navigate to="/404" replace />;
+    return <Navigate to={AppRoute.NotFound} replace />;
   }
 
   if (isOfferError) {
-    return <p style={{ margin: '40px auto', maxWidth: 600, textAlign: 'center' }}>Failed to load offers. The server is unavailable.</p>;
+    return <ErrorMessage message={SERVER_ERROR_MESSAGE} variant={ErrorMessageVariant.Page} />;
   }
 
   if (isOfferLoading || !offer || offer.id !== id) {
@@ -58,10 +64,10 @@ function OfferPage(): JSX.Element {
     maxAdults,
   } = offer;
 
-  const ratingWidth = `${Math.round(rating) * 20}%`;
-  const offerType = type.charAt(0).toUpperCase() + type.slice(1);
-  const bedroomsLabel = `${bedrooms} ${bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}`;
-  const adultsLabel = `Max ${maxAdults} ${maxAdults === 1 ? 'adult' : 'adults'}`;
+  const ratingWidth = getRatingWidth(rating);
+  const offerType = getOfferTypeLabel(type);
+  const bedroomsLabel = `${bedrooms} ${bedrooms === SINGULAR_COUNT ? 'Bedroom' : 'Bedrooms'}`;
+  const adultsLabel = `Max ${maxAdults} ${maxAdults === SINGULAR_COUNT ? 'adult' : 'adults'}`;
   const galleryImages = images.slice(0, MAX_OFFER_IMAGES);
 
   return (
@@ -89,7 +95,7 @@ function OfferPage(): JSX.Element {
                 <h1 className="offer__name">
                   {title}
                 </h1>
-                <BookmarkButton offerId={offer.id} isFavorite={isFavorite} variant="offer" />
+                <BookmarkButton offerId={offer.id} isFavorite={isFavorite} variant={BookmarkButtonVariant.Offer} />
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
@@ -131,7 +137,7 @@ function OfferPage(): JSX.Element {
                       'offer__avatar-wrapper--pro': host.isPro,
                     })}
                   >
-                    <img className="offer__avatar user__avatar" src={host.avatarUrl} width={74} height={74} alt="Host avatar" />
+                    <img className="offer__avatar user__avatar" src={host.avatarUrl} width={HOST_AVATAR_SIZE} height={HOST_AVATAR_SIZE} alt="Host avatar" />
                   </div>
                   <span className="offer__user-name">
                     {host.name}
@@ -149,7 +155,7 @@ function OfferPage(): JSX.Element {
                 </div>
               </div>
               <section className="offer__reviews reviews">
-                <ReviewsList reviews={reviews} />
+                <ReviewsList reviews={reviews} reviewsCount={reviewsCount} />
                 {authorizationStatus === AuthorizationStatus.Auth && (
                   <CommentForm offerId={offer.id} />
                 )}
@@ -163,7 +169,7 @@ function OfferPage(): JSX.Element {
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
-            <OffersList offers={nearbyOffers} variant="near" />
+            <OffersList offers={nearbyOffers} variant={OffersListVariant.Near} />
           </section>
         </div>
       </main>

@@ -1,22 +1,26 @@
 import type { Review as ReviewData } from '../../types/review';
+import { REVIEW_DATE_LOCALE, ReviewDateFormat } from '../../constants';
+import { getRatingWidth } from '../../utils';
 
 type ReviewProps = {
   review: ReviewData;
 };
 
+const REVIEW_AVATAR_SIZE = 54;
+
 function Review({ review }: ReviewProps): JSX.Element {
   const { user, rating, comment, date } = review;
-  const ratingWidth = `${Math.round(rating) * 20}%`;
-  const formattedDate = new Date(date).toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
+  const ratingWidth = getRatingWidth(rating);
+  const formattedDate = new Date(date).toLocaleDateString(REVIEW_DATE_LOCALE, {
+    month: ReviewDateFormat.Month,
+    year: ReviewDateFormat.Year,
   });
 
   return (
     <li className="reviews__item">
       <div className="reviews__user user">
         <div className="reviews__avatar-wrapper user__avatar-wrapper">
-          <img className="reviews__avatar user__avatar" src={user.avatarUrl} width={54} height={54} alt="Reviews avatar" />
+          <img className="reviews__avatar user__avatar" src={user.avatarUrl} width={REVIEW_AVATAR_SIZE} height={REVIEW_AVATAR_SIZE} alt="Reviews avatar" />
         </div>
         <span className="reviews__user-name">
           {user.name}

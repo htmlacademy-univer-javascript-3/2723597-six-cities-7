@@ -4,11 +4,20 @@ import MockAdapter from 'axios-mock-adapter';
 import { configureMockStore } from '@jedmao/redux-mock-store';
 import type { ThunkDispatch } from '@reduxjs/toolkit';
 import thunk from 'redux-thunk';
-import { makeOffer } from '../mocks/offer';
-import { reviews } from '../mocks/reviews';
-import { fillFavorites, fillOffers, offerFailed, offerLoaded, offerNotFound, offerRequest, reviewsLoaded, setFavoritesError, setFavoritesLoading, setOffersError, setOffersLoading, updateOffer, type Action } from './action';
-import { changeFavoriteStatus, fetchFavorites, fetchOffer, fetchOffers, postReview } from './api-actions';
+import { makeOffer, reviews } from '../mocks';
+import { AuthorizationStatus } from '../constants';
+import { fillFavorites, fillOffers, offerFailed, offerLoaded, offerNotFound, offerRequest, requireAuthorization, reviewsLoaded, setFavoritesError, setFavoritesLoading, setOffersError, setOffersLoading, updateOffer, type Action } from './action';
+import { changeFavoriteStatus, checkAuth, fetchFavorites, fetchOffer, fetchOffers, login, logout, postReview } from './api-actions';
 import type { State } from './reducer';
+import type { IAuthData } from '../components/types/auth';
+
+const authUser: IAuthData = {
+  name: 'Oliver',
+  avatarUrl: 'img/avatar.svg',
+  isPro: false,
+  email: 'oliver@mail.com',
+  token: 'secret-token',
+};
 
 type AppThunkDispatch = ThunkDispatch<State, AxiosInstance, Action>;
 
@@ -189,6 +198,107 @@ describe('changeFavoriteStatus', () => {
 
     expect(store.getActions()).toEqual([
       updateOffer(offer),
+    ]);
+  });
+
+  it('rejects when the favorite request fails', async () => {
+    mockAPI.onPost('/favorite/1/1').reply(500);
+    const store = mockStore();
+
+    await expect(store.dispatch(changeFavoriteStatus('1', true))).rejects.toBeTruthy();
+    expect(store.getActions()).toEqual([]);
+  });
+});
+
+describe('checkAuth', () => {
+  const api = axios.create();
+  const mockAPI = new MockAdapter(api);
+  const middlewares = [thunk.withExtraArgument(api)];
+  const mockStore = configureMockStore<State, Action, AppThunkDispatch>(middlewares);
+
+  beforeEach(() => {
+    mockAPI.reset();
+    localStorage.clear();
+  });
+
+  it('authorizes the user and loads favorites', async () => {
+    mockAPI.onGet('/login').reply(200, authUser);
+    mockAPI.onGet('/favorite').reply(200, []);
+    const store = mockStore();
+
+    await store.dispatch(checkAuth());
+
+    expect(localStorage.getItem('six-cities-token')).toBe(authUser.token);
+    expect(store.getActions()).toEqual([
+      requireAuthorization(AuthorizationStatus.Auth, authUser),
+      setFavoritesLoading(true),
+      fillFavorites([]),
+      setFavoritesLoading(false),
+    ]);
+  });
+
+  it('sets no authorization when the session check fails', async () => {
+    mockAPI.onGet('/login').reply(401);
+    const store = mockStore();
+
+    await store.dispatch(checkAuth());
+
+    expect(store.getActions()).toEqual([
+      requireAuthorization(AuthorizationStatus.NoAuth),
+    ]);
+  });
+});
+
+describe('login', () => {
+  const api = axios.create();
+  const mockAPI = new MockAdapter(api);
+  const middlewares = [thunk.withExtraArgument(api)];
+  const mockStore = configureMockStore<State, Action, AppThunkDispatch>(middlewares);
+
+  beforeEach(() => {
+    mockAPI.reset();
+    localStorage.clear();
+  });
+
+  it('saves the token and authorizes the user', async () => {
+    mockAPI.onPost('/login').reply(200, authUser);
+    mockAPI.onGet('/favorite').reply(200, []);
+    const store = mockStore();
+
+    await store.dispatch(login({ email: authUser.email, password: 'abc123' }));
+
+    expect(localStorage.getItem('six-cities-token')).toBe(authUser.token);
+    expect(store.getActions()).toEqual([
+      requireAuthorization(AuthorizationStatus.Auth, authUser),
+      setFavoritesLoading(true),
+      fillFavorites([]),
+      setFavoritesLoading(false),
+    ]);
+  });
+});
+
+describe('logout', () => {
+  const api = axios.create();
+  const mockAPI = new MockAdapter(api);
+  const middlewares = [thunk.withExtraArgument(api)];
+  const mockStore = configureMockStore<State, Action, AppThunkDispatch>(middlewares);
+
+  beforeEach(() => {
+    mockAPI.reset();
+    localStorage.clear();
+  });
+
+  it('drops the token and clears favorites', async () => {
+    localStorage.setItem('six-cities-token', authUser.token);
+    mockAPI.onDelete('/logout').reply(204);
+    const store = mockStore();
+
+    await store.dispatch(logout());
+
+    expect(localStorage.getItem('six-cities-token')).toBeNull();
+    expect(store.getActions()).toEqual([
+      fillFavorites([]),
+      requireAuthorization(AuthorizationStatus.NoAuth),
     ]);
   });
 });

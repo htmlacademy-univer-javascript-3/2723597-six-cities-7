@@ -147,17 +147,17 @@ describe('MainOffers', () => {
 
     expect(cardTitles()).toEqual(['Mid', 'Expensive', 'Cheap']);
 
-    await user.click(document.querySelector('.places__sorting-type') as HTMLElement);
+    await user.click(screen.getByRole('button', { name: 'Popular' }));
     await user.click(screen.getByText('Price: low to high'));
 
     expect(cardTitles()).toEqual(['Cheap', 'Mid', 'Expensive']);
 
-    await user.click(document.querySelector('.places__sorting-type') as HTMLElement);
+    await user.click(screen.getByRole('button', { name: 'Price: low to high' }));
     await user.click(screen.getByText('Price: high to low'));
 
     expect(cardTitles()).toEqual(['Expensive', 'Mid', 'Cheap']);
 
-    await user.click(document.querySelector('.places__sorting-type') as HTMLElement);
+    await user.click(screen.getByRole('button', { name: 'Price: high to low' }));
     await user.click(screen.getByText('Top rated first'));
 
     expect(cardTitles()).toEqual(['Cheap', 'Mid', 'Expensive']);

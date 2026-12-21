@@ -1,13 +1,13 @@
-import { CITIES } from '../constants';
-import type { Offer } from '../types/offer';
+import { DEFAULT_CITY, OfferKind } from '../constants';
+import type { Offer } from '../types';
 
 export const makeOffer = (overrides: Partial<Offer> = {}): Offer => ({
   id: '1',
   title: 'Beautiful apartment',
-  type: 'apartment',
+  type: OfferKind.Apartment,
   price: 120,
-  city: CITIES[0],
-  location: CITIES[0].location,
+  city: DEFAULT_CITY,
+  location: DEFAULT_CITY.location,
   isFavorite: false,
   isPremium: false,
   rating: 4,

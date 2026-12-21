@@ -3,11 +3,15 @@ import { useSelector } from 'react-redux';
 import OffersList from '../offer/offers-list';
 import Map from '../map/map';
 import Spinner from '../spinner/spinner';
+import ErrorMessage from '../error-message/error-message';
 import MainEmpty from './main-empty';
 import SortOptions from '../sort-options/sort-options';
 import { sortOffers } from '../sort-options/sort-offers';
-import { SortType } from '../../constants';
+import { EMPTY_COUNT, ErrorMessageVariant, SortType } from '../../constants';
+import type { ActiveOfferId } from '../../types/handlers';
 import { getCity, getOffersByCity, getOffersError, getOffersLoading } from '../../store/selectors';
+
+const SERVER_ERROR_MESSAGE = 'Failed to load offers. The server is unavailable.';
 
 function MainOffers(): JSX.Element {
   const city = useSelector(getCity);
@@ -15,25 +19,29 @@ function MainOffers(): JSX.Element {
   const isOffersLoading = useSelector(getOffersLoading);
   const isOffersError = useSelector(getOffersError);
   const [sortType, setSortType] = useState<SortType>(SortType.Popular);
-  const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
+  const [activeOfferId, setActiveOfferId] = useState<ActiveOfferId>(null);
   const sortedOffers = useMemo(
     () => sortOffers(offers, sortType),
     [offers, sortType],
   );
+
+  const handleSortTypeChange = (nextSortType: SortType) => {
+    setSortType(nextSortType);
+  };
+
+  const handleActiveOfferChange = (offerId: ActiveOfferId) => {
+    setActiveOfferId(offerId);
+  };
 
   if (isOffersLoading) {
     return <Spinner />;
   }
 
   if (isOffersError) {
-    return (
-      <p style={{ margin: '40px auto', maxWidth: 600, textAlign: 'center' }}>
-        Failed to load offers. The server is unavailable.
-      </p>
-    );
+    return <ErrorMessage message={SERVER_ERROR_MESSAGE} variant={ErrorMessageVariant.Page} />;
   }
 
-  if (offers.length === 0) {
+  if (offers.length === EMPTY_COUNT) {
     return <MainEmpty cityName={city.name} />;
   }
 
@@ -43,8 +51,8 @@ function MainOffers(): JSX.Element {
         <section className="cities__places places">
           <h2 className="visually-hidden">Places</h2>
           <b className="places__found">{sortedOffers.length} places to stay in {city.name}</b>
-          <SortOptions activeSortType={sortType} onSortTypeChange={setSortType} />
-          <OffersList offers={sortedOffers} onActiveOfferChange={setActiveOfferId} />
+          <SortOptions activeSortType={sortType} onSortTypeChange={handleSortTypeChange} />
+          <OffersList offers={sortedOffers} onActiveOfferChange={handleActiveOfferChange} />
         </section>
         <div className="cities__right-section">
           <section className="cities__map map">

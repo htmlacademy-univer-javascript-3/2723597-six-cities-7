@@ -2,45 +2,49 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import BookmarkButton from '../bookmark-button/bookmark-button';
 import type { Offer } from '../../types/offer';
-import { getOfferRoute } from '../../constants';
+import type { ActiveOfferChangeHandler } from '../../types/handlers';
+import { getOfferRoute, PlaceCardVariant } from '../../constants';
+import { getOfferTypeLabel, getRatingWidth } from '../../utils';
 
 type PlaceCardProps = {
   offer: Offer;
-  variant?: 'cities' | 'near' | 'favorites';
-  onActiveOfferChange?: (offerId: string | null) => void;
+  variant?: PlaceCardVariant;
+  onActiveOfferChange?: ActiveOfferChangeHandler;
 };
 
 const cardClassName = {
-  cities: 'cities__card place-card',
-  near: 'near-places__card place-card',
-  favorites: 'favorites__card place-card',
+  [PlaceCardVariant.Cities]: 'cities__card place-card',
+  [PlaceCardVariant.Near]: 'near-places__card place-card',
+  [PlaceCardVariant.Favorites]: 'favorites__card place-card',
 } as const;
 
 const imageWrapperClassName = {
-  cities: 'cities__image-wrapper place-card__image-wrapper',
-  near: 'near-places__image-wrapper place-card__image-wrapper',
-  favorites: 'favorites__image-wrapper place-card__image-wrapper',
+  [PlaceCardVariant.Cities]: 'cities__image-wrapper place-card__image-wrapper',
+  [PlaceCardVariant.Near]: 'near-places__image-wrapper place-card__image-wrapper',
+  [PlaceCardVariant.Favorites]: 'favorites__image-wrapper place-card__image-wrapper',
 } as const;
 
 const infoClassName = {
-  cities: 'place-card__info',
-  near: 'place-card__info',
-  favorites: 'favorites__card-info place-card__info',
+  [PlaceCardVariant.Cities]: 'place-card__info',
+  [PlaceCardVariant.Near]: 'place-card__info',
+  [PlaceCardVariant.Favorites]: 'favorites__card-info place-card__info',
 } as const;
 
 const imageSize = {
-  cities: { width: 260, height: 200 },
-  near: { width: 260, height: 200 },
-  favorites: { width: 150, height: 110 },
+  [PlaceCardVariant.Cities]: { width: 260, height: 200 },
+  [PlaceCardVariant.Near]: { width: 260, height: 200 },
+  [PlaceCardVariant.Favorites]: { width: 150, height: 110 },
 } as const;
 
-function PlaceCard({ offer, variant = 'cities', onActiveOfferChange }: PlaceCardProps): JSX.Element {
+function PlaceCard({ offer, variant = PlaceCardVariant.Cities, onActiveOfferChange }: PlaceCardProps): JSX.Element {
   const { id, title, type, price, previewImage, isPremium, isFavorite, rating } = offer;
-  const ratingWidth = `${Math.round(rating) * 20}%`;
-  const offerType = type.charAt(0).toUpperCase() + type.slice(1);
+  const ratingWidth = getRatingWidth(rating);
+  const offerType = getOfferTypeLabel(type);
+
   const handleMouseEnter = () => {
     onActiveOfferChange?.(id);
   };
+
   const handleMouseLeave = () => {
     onActiveOfferChange?.(null);
   };
