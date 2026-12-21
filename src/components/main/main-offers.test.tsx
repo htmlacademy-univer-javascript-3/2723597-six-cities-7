@@ -108,7 +108,7 @@ describe('MainOffers', () => {
       </Provider>
     );
 
-    expect(screen.getByText('1 places to stay in Paris')).toBeInTheDocument();
+    expect(screen.getByText('1 place to stay in Paris')).toBeInTheDocument();
     expect(screen.getByText('Paris apartment')).toBeInTheDocument();
     expect(screen.getByTestId('map')).toBeInTheDocument();
   });
