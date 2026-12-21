@@ -30,7 +30,7 @@ describe('OffersList', () => {
     const user = userEvent.setup();
     const offers = [makeOffer({ id: '1', title: 'First apartment' })];
 
-    render(
+    const { container } = render(
       <Provider store={configureStore({ reducer })}>
         <MemoryRouter>
           <OffersList offers={offers} />
@@ -39,13 +39,14 @@ describe('OffersList', () => {
     );
 
     const card = screen.getByText('First apartment').closest('article');
+    const list = container.querySelector('[data-active-offer-id]');
 
     await user.hover(card as HTMLElement);
 
-    expect(document.querySelector('[data-active-offer-id]')).toHaveAttribute('data-active-offer-id', '1');
+    expect(list).toHaveAttribute('data-active-offer-id', '1');
 
     await user.unhover(card as HTMLElement);
 
-    expect(document.querySelector('[data-active-offer-id]')).toHaveAttribute('data-active-offer-id', '');
+    expect(list).toHaveAttribute('data-active-offer-id', '');
   });
 });

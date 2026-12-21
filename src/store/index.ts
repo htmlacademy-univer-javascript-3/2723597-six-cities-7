@@ -2,8 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import type { AxiosError } from 'axios';
 import { StatusCodes } from 'http-status-codes';
 import { AuthorizationStatus } from '../constants';
-import { createAPI } from '../services/api';
-import { dropToken } from '../services/token';
+import { createAPI, dropToken } from '../services';
 import { requireAuthorization } from './action';
 import { reducer } from './reducer';
 

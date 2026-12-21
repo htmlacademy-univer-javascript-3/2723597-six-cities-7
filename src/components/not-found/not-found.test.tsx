@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import NotFound from './notFound';
+import NotFound from './not-found';
 
 describe('NotFound', () => {
   it('renders the missing page message and a link to the main page', () => {

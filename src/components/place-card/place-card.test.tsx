@@ -5,9 +5,10 @@ import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { makeOffer } from '../../mocks/offer';
 import { reducer } from '../../store/reducer';
+import type { ActiveOfferChangeHandler } from '../../types/handlers';
 import PlaceCard from './place-card';
 
-const renderCard = (offer = makeOffer(), onActiveOfferChange?: (offerId: string | null) => void) => {
+const renderCard = (offer = makeOffer(), onActiveOfferChange?: ActiveOfferChangeHandler) => {
   const store = configureStore({ reducer });
 
   render(

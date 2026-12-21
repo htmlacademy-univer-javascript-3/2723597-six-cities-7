@@ -1,22 +1,22 @@
-import { memo, useCallback, type MouseEvent } from 'react';
+import { memo, type MouseEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import classNames from 'classnames';
 import { CITIES } from '../../constants';
 import { changeCity } from '../../store/action';
 import type { AppDispatch } from '../../store';
 import { getCity } from '../../store/selectors';
-import type { City } from '../../types/offer';
 
 function CitiesList(): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const activeCity = useSelector(getCity);
-  const handleCityChange = useCallback((selectedCity: City) => {
-    dispatch(changeCity(selectedCity));
-  }, [dispatch]);
 
-  const handleCityClick = (event: MouseEvent<HTMLAnchorElement>, selectedCity: City) => {
+  const handleCityClick = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    handleCityChange(selectedCity);
+    const selectedCity = CITIES.find((city) => city.name === event.currentTarget.dataset.cityName);
+
+    if (selectedCity) {
+      dispatch(changeCity(selectedCity));
+    }
   };
 
   return (
@@ -30,7 +30,8 @@ function CitiesList(): JSX.Element {
                   'tabs__item--active': city.name === activeCity.name,
                 })}
                 href="#"
-                onClick={(event) => handleCityClick(event, city)}
+                data-city-name={city.name}
+                onClick={handleCityClick}
               >
                 <span>{city.name}</span>
               </a>

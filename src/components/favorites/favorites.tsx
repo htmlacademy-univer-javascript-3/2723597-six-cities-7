@@ -1,11 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, type MouseEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import classNames from 'classnames';
 import PlaceCard from '../place-card/place-card';
 import Header from '../header/header';
 import Spinner from '../spinner/spinner';
-import { AppRoute } from '../../constants';
+import ErrorMessage from '../error-message/error-message';
+import { AppRoute, EMPTY_COUNT, ErrorMessageVariant, LOGO_SIZE, LOGO_SRC, PlaceCardVariant } from '../../constants';
 import { fetchFavorites } from '../../store/api-actions';
 import { changeCity } from '../../store/action';
 import type { AppDispatch } from '../../store';
@@ -16,6 +17,8 @@ type FavoriteGroup = {
   city: City;
   offers: Offer[];
 };
+
+const SERVER_ERROR_MESSAGE = 'Failed to load offers. The server is unavailable.';
 
 const groupFavoritesByCity = (offers: Offer[]): FavoriteGroup[] => {
   const groups: FavoriteGroup[] = [];
@@ -41,18 +44,26 @@ function Favorites(): JSX.Element {
   const isFavoritesLoading = useSelector(getFavoritesLoading);
   const isFavoritesError = useSelector(getFavoritesError);
   const groups = groupFavoritesByCity(favoriteOffers);
-  const isEmpty = groups.length === 0;
+  const isEmpty = groups.length === EMPTY_COUNT;
 
   useEffect(() => {
     dispatch(fetchFavorites());
   }, [dispatch]);
+
+  const handleCityLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    const selectedCity = groups.find((group) => group.city.name === event.currentTarget.dataset.cityName)?.city;
+
+    if (selectedCity) {
+      dispatch(changeCity(selectedCity));
+    }
+  };
 
   if (isFavoritesLoading) {
     return <Spinner />;
   }
 
   if (isFavoritesError) {
-    return <p style={{ margin: '40px auto', maxWidth: 600, textAlign: 'center' }}>Failed to load offers. The server is unavailable.</p>;
+    return <ErrorMessage message={SERVER_ERROR_MESSAGE} variant={ErrorMessageVariant.Page} />;
   }
 
   return (
@@ -79,7 +90,8 @@ function Favorites(): JSX.Element {
                         <Link
                           className="locations__item-link"
                           to={AppRoute.Main}
-                          onClick={() => dispatch(changeCity(group.city))}
+                          data-city-name={group.city.name}
+                          onClick={handleCityLinkClick}
                         >
                           <span>{group.city.name}</span>
                         </Link>
@@ -87,7 +99,7 @@ function Favorites(): JSX.Element {
                     </div>
                     <div className="favorites__places">
                       {group.offers.map((offer) => (
-                        <PlaceCard key={offer.id} offer={offer} variant="favorites" />
+                        <PlaceCard key={offer.id} offer={offer} variant={PlaceCardVariant.Favorites} />
                       ))}
                     </div>
                   </li>
@@ -99,7 +111,7 @@ function Favorites(): JSX.Element {
       </main>
       <footer className={classNames('footer', { container: !isEmpty })}>
         <Link className="footer__logo-link" to={AppRoute.Main}>
-          <img className="footer__logo" src="img/logo.svg" alt="6 cities logo" width={64} height={33} />
+          <img className="footer__logo" src={LOGO_SRC} alt="6 cities logo" width={LOGO_SIZE.Footer.width} height={LOGO_SIZE.Footer.height} />
         </Link>
       </footer>
     </div>

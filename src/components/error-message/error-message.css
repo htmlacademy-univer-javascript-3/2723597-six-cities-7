@@ -1,0 +1,17 @@
+.error-message {
+  color: #c30;
+}
+
+.error-message--page {
+  margin: 40px auto;
+  max-width: 600px;
+  text-align: center;
+}
+
+.error-message--form {
+  margin: 0 0 15px;
+}
+
+.error-message--inline {
+  margin: 8px 0 0;
+}

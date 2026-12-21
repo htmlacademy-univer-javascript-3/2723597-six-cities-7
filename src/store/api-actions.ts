@@ -1,11 +1,10 @@
 import axios, { type AxiosInstance } from 'axios';
 import type { ThunkAction } from '@reduxjs/toolkit';
 import { StatusCodes } from 'http-status-codes';
-import { AuthorizationStatus } from '../constants';
-import type { AuthData, IAuthData } from '../components/types/auth';
-import type { Offer } from '../types/offer';
-import type { CommentData, Review } from '../types/review';
-import { dropToken, saveToken } from '../services/token';
+import { ApiRoute, AuthorizationStatus, FavoriteStatus } from '../constants';
+import type { AuthData, IAuthData } from '../components/types';
+import type { CommentData, Offer, Review } from '../types';
+import { dropToken, saveToken } from '../services';
 import type { Action } from './action';
 import { fillFavorites, fillOffers, offerFailed, offerLoaded, offerNotFound, offerRequest, requireAuthorization, reviewsLoaded, setFavoritesError, setFavoritesLoading, setOffersError, setOffersLoading, updateOffer } from './action';
 import type { State } from './reducer';
@@ -16,7 +15,7 @@ export const fetchOffers = (): AppThunk => async (dispatch, _getState, api) => {
   dispatch(setOffersLoading(true));
 
   try {
-    const { data } = await api.get<Offer[]>('/offers');
+    const { data } = await api.get<Offer[]>(ApiRoute.Offers);
     dispatch(fillOffers(data));
   } catch {
     dispatch(setOffersError(true));
@@ -29,7 +28,7 @@ export const fetchFavorites = (): AppThunk => async (dispatch, _getState, api) =
   dispatch(setFavoritesLoading(true));
 
   try {
-    const { data } = await api.get<Offer[]>('/favorite');
+    const { data } = await api.get<Offer[]>(ApiRoute.Favorite);
     dispatch(fillFavorites(data));
   } catch {
     dispatch(setFavoritesError(true));
@@ -39,19 +38,14 @@ export const fetchFavorites = (): AppThunk => async (dispatch, _getState, api) =
 };
 
 export const changeFavoriteStatus = (offerId: string, isFavorite: boolean): AppThunk => async (dispatch, _getState, api) => {
-  const status = isFavorite ? 1 : 0;
-
-  try {
-    const { data } = await api.post<Offer>(`/favorite/${offerId}/${status}`);
-    dispatch(updateOffer(data));
-  } catch {
-    // The bookmark keeps its previous state when the request fails.
-  }
+  const status = isFavorite ? FavoriteStatus.Added : FavoriteStatus.Removed;
+  const { data } = await api.post<Offer>(`${ApiRoute.Favorite}/${offerId}/${status}`);
+  dispatch(updateOffer(data));
 };
 
 export const checkAuth = (): AppThunk => async (dispatch, _getState, api) => {
   try {
-    const { data } = await api.get<IAuthData>('/login');
+    const { data } = await api.get<IAuthData>(ApiRoute.Login);
     saveToken(data.token);
     dispatch(requireAuthorization(AuthorizationStatus.Auth, data));
     await dispatch(fetchFavorites());
@@ -61,7 +55,7 @@ export const checkAuth = (): AppThunk => async (dispatch, _getState, api) => {
 };
 
 export const login = ({ email, password }: AuthData): AppThunk => async (dispatch, _getState, api) => {
-  const { data } = await api.post<IAuthData>('/login', { email, password });
+  const { data } = await api.post<IAuthData>(ApiRoute.Login, { email, password });
   saveToken(data.token);
   dispatch(requireAuthorization(AuthorizationStatus.Auth, data));
   await dispatch(fetchFavorites());
@@ -71,14 +65,14 @@ export const fetchOffer = (offerId: string): AppThunk => async (dispatch, _getSt
   dispatch(offerRequest());
 
   try {
-    const { data: offer } = await api.get<Offer>(`/offers/${offerId}`);
+    const { data: offer } = await api.get<Offer>(`${ApiRoute.Offers}/${offerId}`);
     let nearbyOffers: Offer[] = [];
     let reviews: Review[] = [];
 
     try {
       const [nearbyResult, reviewsResult] = await Promise.all([
-        api.get<Offer[]>(`/offers/${offerId}/nearby`),
-        api.get<Review[]>(`/comments/${offerId}`),
+        api.get<Offer[]>(`${ApiRoute.Offers}/${offerId}/nearby`),
+        api.get<Review[]>(`${ApiRoute.Comments}/${offerId}`),
       ]);
       nearbyOffers = nearbyResult.data;
       reviews = reviewsResult.data;
@@ -100,13 +94,13 @@ export const fetchOffer = (offerId: string): AppThunk => async (dispatch, _getSt
 };
 
 export const postReview = (offerId: string, review: CommentData): AppThunk => async (dispatch, getState, api) => {
-  const { data } = await api.post<Review>(`/comments/${offerId}`, review);
+  const { data } = await api.post<Review>(`${ApiRoute.Comments}/${offerId}`, review);
   dispatch(reviewsLoaded([data, ...getState().offer.reviews]));
 };
 
 export const logout = (): AppThunk => async (dispatch, _getState, api) => {
   try {
-    await api.delete('/logout');
+    await api.delete(ApiRoute.Logout);
   } finally {
     dropToken();
     dispatch(fillFavorites([]));

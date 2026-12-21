@@ -1,8 +1,8 @@
-import { createBrowserRouter } from 'react-router-dom';
-import { ProtectedRoute } from '../protected-route/protectedRoute';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { ProtectedRoute } from '../protected-route/protected-route';
 import Main from '../main/main';
 import Login from '../login/login';
-import NotFound from '../not-found/notFound';
+import NotFound from '../not-found/not-found';
 import Favorites from '../favorites/favorites';
 import OfferPage from '../offer/offer';
 import Layout from '../layout/layout';
@@ -15,7 +15,8 @@ export const createAppRoutes = () => [
       { path: AppRoute.Favorites, element: <Favorites /> },
     ]
   },
-  { element: <NotFound />, path: '*' },
+  { path: AppRoute.NotFound, element: <NotFound /> },
+  { path: '*', element: <Navigate to={AppRoute.NotFound} replace /> },
   {
     element: <Layout />,
     children: [
