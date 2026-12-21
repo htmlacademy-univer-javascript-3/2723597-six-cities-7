@@ -7,7 +7,7 @@ import ErrorMessage from '../error-message/error-message';
 import MainEmpty from './main-empty';
 import SortOptions from '../sort-options/sort-options';
 import { sortOffers } from '../sort-options/sort-offers';
-import { EMPTY_COUNT, ErrorMessageVariant, SortType } from '../../constants';
+import { EMPTY_COUNT, ErrorMessageVariant, SINGULAR_COUNT, SortType } from '../../constants';
 import type { ActiveOfferId } from '../../types/handlers';
 import { getCity, getOffersByCity, getOffersError, getOffersLoading } from '../../store/selectors';
 
@@ -24,6 +24,7 @@ function MainOffers(): JSX.Element {
     () => sortOffers(offers, sortType),
     [offers, sortType],
   );
+  const placesLabel = sortedOffers.length === SINGULAR_COUNT ? 'place' : 'places';
 
   const handleSortTypeChange = (nextSortType: SortType) => {
     setSortType(nextSortType);
@@ -50,7 +51,7 @@ function MainOffers(): JSX.Element {
       <div className="cities__places-container container">
         <section className="cities__places places">
           <h2 className="visually-hidden">Places</h2>
-          <b className="places__found">{sortedOffers.length} places to stay in {city.name}</b>
+          <b className="places__found">{sortedOffers.length} {placesLabel} to stay in {city.name}</b>
           <SortOptions activeSortType={sortType} onSortTypeChange={handleSortTypeChange} />
           <OffersList offers={sortedOffers} onActiveOfferChange={handleActiveOfferChange} />
         </section>
